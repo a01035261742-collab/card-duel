@@ -431,12 +431,12 @@ def('mt','M','메테오',3,'a',1,'flame','모든 상대에게 피해 {d} + 충�
 def('ov','M','충전 방출',1,'s',1,'shield','충전×3 만큼 방어도. 충전 전부 소모',(S,i,P)=>{const n=useChg(P,S,i);if(n)blk(S,i,n*3)});
 def('bc','M','마력 폭주',1,'p',1,'bolt','충전 +5. 이후 내 턴 시작마다 충전 −1',(S,i)=>{chg(S,i,5);st(S,i,'leak',1)});
 def('tw','M','시간 왜곡',1,'s',1,'star','나에게 걸린 예고 공격을 전부 한 턴 미룸',(S,i)=>{let n=0;for(const y of S.it)if(y.t===i){y.delay=(y.delay||0)+1;n++}fxp(S,'delay',i,n)},{x:1});
-def('rf','M','반사 결계',2,'s',1,'shield','나에게 걸린 예고 공격 중 가장 센 것을 공격한 쪽에 되돌림',(S,i)=>{const xs=S.it.filter(y=>y.t===i);if(!xs.length)return;const y=xs.sort((a,b)=>intDmg(S,b)-intDmg(S,a))[0];fxp(S,'reflect',i,y.a);if(y.a===MT){S.it=S.it.filter(z=>z!==y);if(monUp(S))runOps(S,y,i,MT)}else{y.t=y.a;y.a=i;delete y.half;delete y.delay}});
+def('rf','M','반사 결계',2,'s',1,'shield','나에게 걸린 예고 공격 중 가장 센 것을 공격한 쪽에 되돌림',(S,i)=>{const xs=S.it.filter(y=>y.t===i);if(!xs.length)return;const y=xs.sort((a,b)=>intDmg(S,b)-intDmg(S,a))[0];fxp(S,'reflect',i,y.a);if(y.a===MT){S.it=S.it.filter(z=>z!==y);if(monUp(S))runOps(S,y,i,MT)}else{y.t=y.a;y.a=i;delete y.half;delete y.delay}},{x:1});
 // 독술사: 독·디버프·전염
 def('ps','R','독칼',1,'a',0,'flask','피해 {d}, 독 3',(S,i,P,T,x,t)=>{hitR(S,i,t,5);st(S,t,'poi',3)},{dm:5});
 def('pr','R','준비',0,'s',0,'cards','카드 2장 뽑고, 손패 1장 버리기',(S,i,P)=>{draw(S,i,2);P.pd=(P.pd||0)+1});
 def('fg','R','독안개',2,'s',1,'flask','대상에게 독 5, 약화 2',(S,i,P,T,x,t)=>{st(S,t,'poi',5);st(S,t,'weak',2)},{o:1});
-def('nb','R','독 오라 전개',1,'p',1,'flask','내 턴 시작마다 대상에게 독 +2',(S,i)=>st(S,i,'ven',2),{inn:1});
+def('nb','R','독 오라 전개',1,'p',1,'flask','내 턴 시작마다 대상에게 독 +1',(S,i)=>st(S,i,'ven',1),{inn:1});
 def('rd','R','난도질',1,'a',1,'sword','피해 {d} × 3',(S,i,P,T,x,t)=>hitR(S,i,t,3,3),{dm:3});
 def('fn','R','마무리',1,'a',1,'sword','이번 턴 앞서 쓴 공격 1장당 피해 {d}',(S,i,P,T,x,t)=>hitR(S,i,t,5,P.atk),{dm:5});
 def('dg','R','회피',1,'s',1,'shield','방어도 {b}',(S,i,P)=>blk(S,i,5+gw(P)*2),{bv:5,ret:{k:'b',step:2,max:3}});
@@ -593,7 +593,7 @@ function openShop(S,j){S.shopPh=true;S.shopR=S.round;S.shopNext=j;fxp(S,'shop',-
 function closeShop(S){S.shopPh=false;S.round++;roundStart(S);if(S.win!=null)return;const j=S.shopNext;S.turn=j;if(!S.p[j].dead){startT(S,j);if(!S.p[j].dead)return}nextTurn(S)}
 function shopDone(S,i){const P=S.p[i];if(!P.so)return false;P.so=false;P.shop=null;if(S.shopPh&&!S.p.some(Q=>Q.so&&!Q.dead))closeShop(S);S.seq++;return true}
 function nextTurn(S){const n=S.p.length,pos=k=>(k-S.first+n)%n;for(let g=0;g<n*3&&S.win==null;g++){const prev=S.turn,j=(prev+1)%n;if(pos(j)<=pos(prev)){if(S.round%SHOPEVERY===0&&S.shopR!==S.round){openShop(S,j);return}S.round++;roundStart(S);if(S.win!=null)return}S.turn=j;if(S.p[j].dead)continue;startT(S,j);if(!S.p[j].dead)return}}
-function canPlay(P,c,S,i,u){if(c.c==null)return false;if(c.code==='fn'&&!P.atk)return false;if(c.c==='X'?P.en<=0:P.en<costOf(P,c,u))return false;if(P.pd>0)return false;if(S&&needT(c)&&!targetsFor(S,i,c).length)return false;return true}
+function canPlay(P,c,S,i,u){if(c.c==null)return false;if(c.code==='fn'&&!P.atk)return false;if(c.code==='rf'&&S&&!S.it.some(y=>y.t===i))return false;if(c.c==='X'?P.en<=0:P.en<costOf(P,c,u))return false;if(P.pd>0)return false;if(S&&needT(c)&&!targetsFor(S,i,c).length)return false;return true}
 function play(S,i,u,t){if(S.win!=null||S.turn!==i||S.shopPh)return false;const P=S.p[i];if(P.dead||P.so)return false;const hi=P.hd.indexOf(u);if(hi<0)return false;const code=P.cards[u],c=K[code];if(!c)return false;
  const nt=needT(c);if(nt){const os=targetsFor(S,i,c);if(!os.includes(t))t=os.includes(P.tg)?P.tg:os[0];if(t==null)return false}
  const cost=c.c==='X'?P.en:costOf(P,c,u);if(!canPlay(P,c,S,i,u))return false;P.en-=cost;P.hd.splice(hi,1);if(nt&&t!==MT)P.tg=t;P.curU=u;
