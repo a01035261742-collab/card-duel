@@ -107,6 +107,21 @@ body.ff .fl{animation-duration:.45s}
 #alog div{background:#0007;padding:1px 8px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:fit-content;max-width:100%}
 #alog div:last-child{color:var(--ink)}
 @media (max-width:600px){#ffB{position:fixed;top:10px;right:102px;z-index:90;width:40px;height:40px;min-height:0;padding:0;margin:0;border-radius:50%}#alog{font-size:11px;top:14px;bottom:auto;max-width:calc(100vw - 160px)}#alog div:not(:last-child){display:none}}
+
+.opp{flex-wrap:wrap;justify-content:center}
+.ints{flex:0 0 100%;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:-2px 0 2px}
+.ib{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#c4302a;color:#fff;box-shadow:0 2px 6px #0008;white-space:nowrap;cursor:help}
+.ib svg{width:12px;height:12px}
+.ib.hW{background:#b8452c}.ib.hR{background:#3f8a2a}.ib.hM{background:#2f5fc4}.ib.mon{background:#6a3a9a}
+.ib.mine{background:#f2c35e;color:#2a1606;cursor:pointer;outline:2px solid #fff8}
+.seat{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#ffffff1c;color:var(--ink);white-space:nowrap}
+.seat.full{background:#c4302a66;color:#ffd0d0}.seat.mine{outline:2px solid var(--gold)}
+.chip.dn{background:#1f5a3a;color:#b6ffd4}
+.monx{display:flex;align-items:center;border:2px dashed #ffffff22;border-radius:18px;padding:8px 14px;color:var(--mut);font-size:13px}
+.ob{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#ffffff14;margin:0 2px;color:var(--ink);cursor:help}
+.ob.me{background:#f2c35e33;color:#ffe2a3}.ob.dn{outline:1px solid #7dffb0}.ob.dead{text-decoration:line-through;opacity:.5}
+.mine-l{font-size:12px;color:var(--mut)}
+#rnd small.ords{margin-top:2px}
 </style>
 </head>
 <body>
@@ -144,12 +159,16 @@ input:focus{outline:2px solid var(--gold)}
     <button class="btn ghost" id="offB">오프라인 (같은 화면 · AI)</button>
   </div>
   <ul class="rules">
-    <li><b>난투</b> 1~8명 (부족한 자리는 AI). 상대를 골라 때리고 마지막 생존자가 승리</li>
-    <li><b>예고 공격</b> 공격 카드는 상대 머리 위에 걸리고, 그 사람 턴이 끝날 때 터짐. 보고 방어도로 막기</li>
-    <li><b>다굴 50%</b> 이미 누가 공격을 걸어둔 사람에게 추가로 공격하면 피해 50%</li>
-    <li><b>몬스터</b> 8종, 종마다 패턴이 다름. 때리면 돈, 잡으면 카드 3장 중 1장 + 물약. 몬스터도 매 라운드 누군가를 노림</li>
-    <li><b>돈·상점</b> 라운드 수입 + 막은 피해 + 들어간 피해만큼 돈. 3라운드가 끝날 때마다 모두 함께 상점 (카드 5장·유물 2개·다시 뽑기·카드 빼기). 돈 1등은 현상금</li>
-    <li><b>덱</b> 영웅을 고르면 기본 11장 (타격 4, 수비 5, 영웅 카드, 순환 카드) + 3장 중 1장 고르기 4번. 20라운드부터 서든데스</li>
+    <li><b>동시 라운드</b> 모두가 같은 시간에 한 라운드를 해요. 카드 5장, 에너지 3 (공격 단계와 대응 단계에 나눠 쓰고 중간에 다시 차지 않아요). 차례는 없어요</li>
+    <li><b>공격 단계</b> 어떤 카드든 쓸 수 있어요. 상대를 고르는 카드를 쓰면 대상 머리 위에 피해 예고가 모두에게 보여요</li>
+    <li><b>자리 2개</b> 한 사람에게는 공격자 2명까지. 3명 이상이 몰리면 그 라운드 순번이 빠른 2명만 남고, 밀린 공격은 카드와 에너지가 돌아와요 (모두를 때리는 카드는 자리를 안 써요)</li>
+    <li><b>대응 단계</b> 공격 카드를 뺀 카드로, 예고를 보고 막거나 회복해요</li>
+    <li><b>정산</b> 예고는 그 라운드 순번대로 (한 사람 안에서는 낸 순서) 터지고, 피해는 방어도부터 깎은 뒤 체력을 깎아요</li>
+    <li><b>몬스터</b> 3·6·8라운드에 몬스터가 와서 남은 체력 비율이 가장 높은 사람(같으면 순번이 늦은 사람)을 노려요. 마지막 일격을 넣은 사람이 보상을 모두 가져가요 (이미 쓰러진 사람이 친 일격은 보상 없음)</li>
+    <li><b>승리</b> 쓰러진 사람이 이미 건 예고도 터져요. 정산 뒤 한 명만 남으면 그 사람이 이기고, 아무도 안 남으면 정산 뒤 체력(0 아래 포함)이 가장 높은 사람이 이겨요. 그것도 같으면 공동 승리</li>
+    <li><b>독안개</b> 9라운드부터 독안개가 모두의 체력을 깎고 매 라운드 커져요</li>
+    <li><b>정리·상점</b> 안 쓴 에너지와 방어도는 라운드가 끝나면 사라지고, 짝수 라운드 끝에는 상점이 열려요. 돈은 라운드 수입 + 막은 피해 + 넣은 피해</li>
+    <li><b>덱·순번</b> 영웅을 고르면 기본 11장 + 3장 중 1장 고르기 4번 = 15장. 순번은 1라운드에 무작위로 정해지고 매 라운드 한 칸씩 돌아요 (전투 화면 가운데에 항상 표시)</li>
   </ul>
 </section>
 
@@ -229,6 +248,10 @@ input:focus{outline:2px solid var(--gold)}
 
 <style>
 #battle{display:grid;grid-template-rows:auto 1fr auto;padding:10px max(12px,2vw) 0}
+#battle{grid-template-rows:minmax(0,auto) minmax(0,1fr) auto}
+#opps{max-height:calc(100dvh - 330px);overflow-y:auto;overscroll-behavior:contain;align-content:flex-start}
+.arena{min-height:0;overflow:hidden}
+@media (max-width:600px){#opps{max-height:calc(100dvh - 400px)}}
 #opps{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:4px 96px 0}
 .opp{display:flex;align-items:center;gap:10px;background:#00000038;border:2px solid #ffffff14;border-radius:18px;padding:8px 12px 8px 8px;cursor:pointer;position:relative;transition:border-color .2s,box-shadow .2s,filter .3s}
 .opp:hover{border-color:#ffffff40}
@@ -325,7 +348,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
  #opps{padding:44px 0 0;gap:6px}
  .opp{padding:6px 8px 6px 6px;gap:6px}
  .opp .hp{width:78px}
- .opp .chips{display:none}
+ .opp .chips{display:flex;flex-wrap:wrap;gap:3px;font-size:10px;line-height:1.3}.opp .chips>*{padding:0 5px}
  .hp{width:110px}
  .mebar{flex-wrap:wrap}
  .mebar .piles{order:3}
@@ -345,7 +368,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
       <span id="tgtL"></span>
       <div class="piles" id="mpiles"></div>
       <div class="orb" id="orb"></div>
-      <button class="btn ghost sm" id="ffB" aria-pressed="false" data-tip="<h4>빨리 감기</h4><div>연출을 3배 빠르게 (내 화면만)</div>">⏩</button><span id="tmr" hidden></span><button class="btn" id="endb">턴 종료</button>
+      <button class="btn ghost sm" id="ffB" aria-pressed="false" data-tip="<h4>빨리 감기</h4><div>연출을 3배 빠르게 (내 화면만)</div>">⏩</button><span id="tmr" hidden></span><button class="btn" id="endb">공격 완료</button>
     </div>
     <div id="mebar2"></div>
     <div id="hand"></div>
@@ -391,8 +414,8 @@ const SHIELD=`<svg viewBox="0 0 48 52"><path d="M24 2l20 7v15c0 13-9 23-20 26C13
 
 /* ---------- data ---------- */
 const HPX=1;
-const HERO={W:{n:'검투사',hp:120,sig:'bs',cyc:'br',pas:'투지 — 투지 1을 가진 채 시작'},R:{n:'독술사',hp:100,sig:'ps',cyc:'pr',pas:'독 오라 — 내 턴 시작마다 대상에게 독 1'},M:{n:'마도사',hp:100,sig:'mb',cyc:'mc',pas:'방벽 오라 — 내 턴 시작마다 방어도 3. 충전 2로 시작'}};
-for(const h in HERO)HERO[h].hp=Math.round(HERO[h].hp*HPX);
+const HERO={W:{n:'검투사',hp:120,sig:'bs',cyc:'br',pas:'투지 — 투지 1을 가진 채 시작'},R:{n:'독술사',hp:100,sig:'ps',cyc:'pr',pas:'독 오라 — 정산 끝에 이번 라운드 내가 공격을 건 상대 1명에게 독 1'},M:{n:'마도사',hp:100,sig:'mb',cyc:'mc',pas:'방벽 오라 — 라운드 시작마다 방어도 1. 충전 2로 시작'}};
+for(const h in HERO)HERO[h].hp=Math.round(HERO[h].hp*HPX);HERO.W.hp=165;HERO.R.hp=160;HERO.M.hp=155;
 const TY={a:'공격',s:'기술',p:'파워',c:'저주'};
 const K={};
 const def=(code,h,n,c,t,r,ic,d,f,o={})=>K[code]=Object.assign({code,h,n,c,t,r,ic,d,f},o);
@@ -401,34 +424,33 @@ const def=(code,h,n,c,t,r,ic,d,f,o={})=>K[code]=Object.assign({code,h,n,c,t,r,ic
 const gw=P=>(P&&P.gw&&P.curU!=null&&P.gw[P.curU])||0; // 보존 성장 단계
 // 공용: 기본 + 버프·디버프 + 변수
 def('st','N','타격',1,'a',0,'sword','피해 {d}',(S,i,P,T,x,t)=>hitR(S,i,t,6),{dm:6});
-def('df','N','수비',1,'s',0,'shield','방어도 5',(S,i)=>blk(S,i,5));
+def('df','N','수비',1,'s',0,'shield','방어도 3',(S,i)=>blk(S,i,3));
 def('if','W','분노',1,'p',1,'sun','투지 +1',(S,i)=>st(S,i,'str',1));
-def('tf','W','단련',1,'p',1,'shield','견고 +2',(S,i)=>st(S,i,'fort',2));
-def('wa','M','방벽 오라 전개',1,'p',1,'sun','내 턴 시작마다 방어도 +3',(S,i)=>st(S,i,'ward',3));
-def('tc','N','반격 태세',1,'s',1,'shield','방어도 4, 가시 3',(S,i)=>{blk(S,i,4);st(S,i,'thorns',3)});
-def('dp','R','맹독',1,'s',1,'flask','대상에게 독 6',(S,i,P,T,x,t)=>st(S,t,'poi',6),{o:1});
+def('tf','W','단련',1,'p',1,'shield','견고 +1',(S,i)=>st(S,i,'fort',1));
+def('wa','M','방벽 오라 전개',1,'p',1,'sun','라운드 시작마다 방어도 +1',(S,i)=>st(S,i,'ward',1));
+def('tc','N','반격 태세',1,'s',1,'shield','방어도 3, 가시 3',(S,i)=>{blk(S,i,3);st(S,i,'thorns',3)});
+def('dp','R','맹독',1,'s',1,'flask','대상에게 독 4',(S,i,P,T,x,t)=>st(S,t,'poi',4),{o:1});
 def('co','R','부식',1,'s',1,'flask','대상에게 독 3, 취약 1',(S,i,P,T,x,t)=>{st(S,t,'poi',3);st(S,t,'vul',1)},{o:1});
 def('fa','N','응급처치',1,'s',1,'drop','체력 8 회복',(S,i)=>heal(S,i,8),{x:1});
-def('ad','N','아드레날린',1,'s',1,'bolt','내 취약 -1, 약화 -1, 독 -5. 방어도 4',(S,i,P)=>{P.vul=Math.max(0,P.vul-1);P.weak=Math.max(0,P.weak-1);P.poi=Math.max(0,P.poi-5);fxp(S,'st',i,'cl',1);blk(S,i,4)},{x:1});
+def('ad','N','아드레날린',1,'s',1,'bolt','내 취약 -1, 약화 -1, 독 -5. 방어도 3',(S,i,P)=>{P.vul=Math.max(0,P.vul-1);P.weak=Math.max(0,P.weak-1);P.poi=Math.max(0,P.poi-5);fxp(S,'st',i,'cl',1);blk(S,i,3)},{x:1});
 def('ct','N','저주 투척',1,'a',1,'skull','피해 {d}. 대상 덱에 상처 2장',(S,i,P,T,x,t)=>{hitR(S,i,t,4);if(!T||T.dead||!T.cards)return;for(let k=0;k<2;k++){T.cards.push('wd');T.dr.splice(rnd(T.dr.length+1),0,T.cards.length-1)}fxp(S,'st',t,'wd',2)},{dm:4});
 def('cn','N','동전 던지기',0,'a',1,'star','50% 확률로 피해 {d}, 아니면 내가 피해 5',(S,i,P,T,x,t)=>{if(Math.random()<.5){fxp(S,'coin',i,1);hitR(S,i,t,10)}else{fxp(S,'coin',i,0);lose(S,i,5)}},{dm:10,eth:1});
-def('cf','N','혼란 가루',1,'s',1,'skull','대상이 걸어 둔 예고 공격들의 대상을 무작위로 바꿈',(S,i,P,T,x,t)=>{if(t<0)return;let n=0;for(const y of S.it)if(y.a===t){const os=others(S,t).filter(k=>k!==i);if(!os.length)continue;y.t=os[rnd(os.length)];delete y.half;n++}fxp(S,'confuse',t,n)},{o:1,x:1});
-def('iw','N','철벽',2,'s',1,'shield','방어도 12',(S,i)=>blk(S,i,12));
-def('pp','N','대비',1,'s',1,'shield','방어도 4. 다음 턴 시작에도 방어도 4',(S,i,P)=>{blk(S,i,4);P.nb=(P.nb||0)+4;fxp(S,'st',i,'bell',4)});
-def('rp','N','응수',1,'s',1,'shield','방어도 6. 나에게 걸린 예고 공격이 있으면 +4',(S,i)=>blk(S,i,S.it.some(y=>y.t===i)?10:6));
-def('sh','N','허물 벗기',1,'s',1,'shield','방어도 8, 카드 1장 뽑기',(S,i)=>{blk(S,i,8);draw(S,i,1)});
+def('iw','N','철벽',2,'s',1,'shield','방어도 7',(S,i)=>blk(S,i,7));
+def('pp','N','대비',1,'s',1,'shield','방어도 3. 다음 라운드 시작에도 방어도 3',(S,i,P)=>{blk(S,i,3);P.nb=(P.nb||0)+3;fxp(S,'st',i,'bell',3)});
+def('rp','N','응수',1,'s',1,'shield','방어도 4. 이번 라운드 나에게 걸린 공격이 있으면 +3',(S,i)=>blk(S,i,underAtk(S,i)?7:4));
+def('sh','N','허물 벗기',1,'s',1,'shield','방어도 5, 카드 1장 뽑기',(S,i)=>{blk(S,i,5);draw(S,i,1)});
 def('wd','N','상처',null,'c',-1,'skull','사용 불가',()=>{});
 // 검투사: 힘·체력·방어도를 공격으로
 def('bs','W','강타',2,'a',0,'sword','피해 {d}, 취약 2',(S,i,P,T,x,t)=>{hitR(S,i,t,10);st(S,t,'vul',2)},{dm:10});
 def('br','W','숨 고르기',0,'s',0,'cards','카드 1장 뽑고, 손패 1장 버리기',(S,i,P)=>{draw(S,i,1);P.pd=(P.pd||0)+1});
 def('hb','W','대검',2,'a',1,'sword','피해 {d}. 투지를 3번 더함',(S,i,P,T,x,t)=>hitR(S,i,t,12,1,3),{dm:12,sm:3});
 def('ww','W','회오리','X','a',1,'bolt','피해 {d}를 X번',(S,i,P,T,x,t)=>hitR(S,i,t,5,x),{dm:5});
-def('bd','W','몸통 박치기',1,'a',1,'sword','현재 방어도만큼 피해',(S,i,P,T,x,t)=>hit(S,i,t,P.blk));
-def('ho','W','버티기',2,'s',1,'shield','방어도 {b}',(S,i,P)=>blk(S,i,12+gw(P)*3),{bv:12,ret:{k:'b',step:3,max:3}});
+def('bd','W','몸통 박치기',1,'a',1,'sword','건 순간의 방어도만큼 피해',(S,i,P,T,x,t)=>hit(S,i,t,CUR?CUR.b:P.blk));
+def('ho','W','버티기',2,'s',1,'shield','방어도 {b}',(S,i,P)=>blk(S,i,7+gw(P)*2),{bv:7,ret:{k:'b',step:2,max:3}});
 def('rg','W','광폭화',1,'p',1,'sun','체력이 절반 이하면 공격 타격마다 +4',(S,i)=>st(S,i,'rage',1));
 def('cr','W','분쇄',2,'a',1,'sword','피해 {d}. 방어도 무시',(S,i,P,T,x,t)=>hit(S,i,t,10,1,1,true),{dm:10});
-def('ch','W','추격',1,'a',1,'sword','피해 {d}. 대상에게 내 예고 공격이 이미 걸려 있으면 +6',(S,i,P,T,x,t)=>hit(S,i,t,S.it.some(y=>y.a===i&&y.t===t)?12:6),{dm:6});
-def('im','W','불굴',2,'s',1,'shield','방어도 30',(S,i)=>blk(S,i,30),{x:1});
+def('ch','W','추격',1,'a',1,'sword','피해 {d}. 이번 라운드 같은 대상에게 내 공격이 이미 걸려 있으면 +6',(S,i,P,T,x,t)=>hit(S,i,t,(CUR&&S.it.some(y=>y!==CUR&&y.a===i&&y.t===t))?12:6),{dm:6});
+def('im','W','불굴',2,'s',1,'shield','방어도 18',(S,i)=>blk(S,i,18),{x:1});
 // 마도사: 충전을 쌓아 큰 주문으로 터뜨림 (충전 최대 10, 맞아도 안 줄어듦)
 const CHGMAX=10;
 function chg(S,i,n){const P=S.p[i];const v=Math.min(relic(P,'mcry')?15:CHGMAX,(P.chg||0)+n)-(P.chg||0);if(v<=0)return;P.chg+=v;fxp(S,'st',i,'chg',v)}
@@ -437,290 +459,309 @@ function useChg(P,S,i){const n=P.chg||0;P.chg=0;if(n&&S&&relic(P,'back'))blk(S,i
 def('mb','M','마력탄',1,'a',0,'star','피해 {d}, 충전 +1',(S,i,P,T,x,t)=>{hitR(S,i,t,6);chg(S,i,1)},{dm:6});
 def('mc','M','마나 순환',0,'s',0,'cards','카드 1장 뽑고, 손패 1장 버리기',(S,i,P)=>{draw(S,i,1);P.pd=(P.pd||0)+1});
 def('fo','M','집중',0,'s',1,'star','충전 +2',(S,i)=>chg(S,i,2));
-def('ms','M','마나 방벽',1,'s',1,'shield','방어도 5, 충전 +1',(S,i)=>{blk(S,i,5);chg(S,i,1)},{ret:{k:'c',step:1,max:1}});
-def('am','M','마력 오라 전개',1,'p',1,'sun','내 턴 시작마다 충전 +1',(S,i)=>st(S,i,'amp',1));
+def('ms','M','마나 방벽',1,'s',1,'shield','방어도 3, 충전 +1',(S,i)=>{blk(S,i,3);chg(S,i,1)},{ret:{k:'c',step:1,max:1}});
+def('am','M','마력 오라 전개',1,'p',1,'sun','라운드 시작마다 충전 +1',(S,i)=>st(S,i,'amp',1));
 def('md','M','명상',0,'s',1,'cards','충전 +1, 카드 1장 뽑기',(S,i)=>{chg(S,i,1);draw(S,i,1)},{x:1});
 def('fb','M','화염구',2,'a',1,'flame','피해 {d} + 충전×3. 충전 전부 소모',(S,i,P,T,x,t)=>{const n=useChg(P,S,i);hitR(S,i,t,8+n*3)},{dm:8,chg:3});
 def('cl','M','연쇄 번개',2,'a',1,'bolt','피해 {d}를 (충전+1)번 (최대 6번). 충전 전부 소모',(S,i,P,T,x,t)=>{const n=useChg(P,S,i);hitR(S,i,t,4,Math.min(6,n+1))},{dm:4});
-def('mt','M','메테오',3,'a',1,'flame','모든 상대에게 피해 {d} + 충전×2 예고 (상대가 1명뿐이면 20 + 충전×2). 충전 전부 소모',(S,i,P)=>{const n=useChg(P,S,i);const solo=others(S,i).length===1;for(const k of others(S,i)){const half=lockedBy(S,k,i)>=0?1:0;const x={a:i,t:k,code:'mt',ops:[['h',(solo?20:12)+n*2,1,1]]};if(half)x.half=1;addInt(S,x);fxp(S,'int',k,'mt',i)}},{dm:12,x:1,aoe:1});
-def('ov','M','충전 방출',1,'s',1,'shield','충전×3 만큼 방어도. 충전 전부 소모',(S,i,P)=>{const n=useChg(P,S,i);if(n)blk(S,i,n*3)});
-def('bc','M','마력 폭주',1,'p',1,'bolt','충전 +5. 이후 내 턴 시작마다 충전 −1',(S,i)=>{chg(S,i,5);st(S,i,'leak',1)});
-def('tw','M','시간 왜곡',1,'s',1,'star','나에게 걸린 예고 공격을 전부 한 턴 미룸',(S,i)=>{let n=0;for(const y of S.it)if(y.t===i){y.delay=(y.delay||0)+1;n++}fxp(S,'delay',i,n)},{x:1});
-def('rf','M','반사 결계',2,'s',1,'shield','나에게 걸린 예고 공격 중 가장 센 것을 공격한 쪽에 되돌림',(S,i)=>{const xs=S.it.filter(y=>y.t===i);if(!xs.length)return;const y=xs.sort((a,b)=>intDmg(S,b)-intDmg(S,a))[0];fxp(S,'reflect',i,y.a);if(y.a===MT){S.it=S.it.filter(z=>z!==y);if(monUp(S))runOps(S,y,i,MT)}else{y.t=y.a;y.a=i;delete y.half;delete y.delay}},{x:1});
+def('mt','M','메테오',3,'a',1,'flame','모든 상대에게 피해 {d} + 충전×2 (자리를 안 씀). 충전 전부 소모',(S,i,P)=>{const n=useChg(P,S,i);for(const k of others(S,i)){if(S.p[k].hp<=0)continue;hit(S,i,k,14+n*2)}},{dm:14,x:1,aoe:1});
+def('ov','M','충전 방출',1,'s',1,'shield','충전×2 만큼 방어도. 충전 전부 소모',(S,i,P)=>{const n=useChg(P,S,i);if(n)blk(S,i,n*2)});
+def('bc','M','마력 폭주',1,'p',1,'bolt','충전 +5. 이후 라운드 시작마다 충전 −1',(S,i)=>{chg(S,i,5);st(S,i,'leak',1)});
+def('rf','M','반사 결계',1,'s',1,'shield','방어도 3. 나를 공격 중인 사람 수만큼 충전 +1 (최대 2)',(S,i)=>{const n=Math.min(2,attackersOn(S,i).length);blk(S,i,3);if(n)chg(S,i,n)},{x:1});
 // 독술사: 독·디버프·전염
 def('ps','R','독칼',1,'a',0,'flask','피해 {d}, 독 3',(S,i,P,T,x,t)=>{hitR(S,i,t,5);st(S,t,'poi',3)},{dm:5});
 def('pr','R','준비',0,'s',0,'cards','카드 2장 뽑고, 손패 1장 버리기',(S,i,P)=>{draw(S,i,2);P.pd=(P.pd||0)+1});
-def('fg','R','독안개',2,'s',1,'flask','대상에게 독 5, 약화 2',(S,i,P,T,x,t)=>{st(S,t,'poi',5);st(S,t,'weak',2)},{o:1});
-def('nb','R','독 오라 전개',1,'p',1,'flask','내 턴 시작마다 대상에게 독 +1',(S,i)=>st(S,i,'ven',1),{inn:1});
+def('fg','R','독 구름',2,'s',1,'flask','대상에게 독 3, 약화 2',(S,i,P,T,x,t)=>{st(S,t,'poi',3);st(S,t,'weak',2)},{o:1});
+def('nb','R','독 오라 전개',1,'p',1,'flask','정산 끝에, 이번 라운드 내가 자리를 잡은 상대 1명에게 독 +1',(S,i)=>st(S,i,'ven',1),{inn:1});
 def('rd','R','난도질',1,'a',1,'sword','피해 {d} × 3',(S,i,P,T,x,t)=>hitR(S,i,t,3,3),{dm:3});
-def('fn','R','마무리',1,'a',1,'sword','이번 턴 앞서 쓴 공격 1장당 피해 {d}',(S,i,P,T,x,t)=>hitR(S,i,t,5,P.atk),{dm:5});
-def('dg','R','회피',1,'s',1,'shield','방어도 {b}',(S,i,P)=>blk(S,i,5+gw(P)*2),{bv:5,ret:{k:'b',step:2,max:3}});
-def('vs','R','급소 찌르기',1,'s',1,'sword','이번 턴 공격 타격마다 +3',(S,i,P)=>{const v=3+(relic(P,'hone')?2:0);P.foc=(P.foc||0)+v;fxp(S,'st',i,'foc',v)});
+def('fn','R','마무리',1,'a',1,'sword','이번 라운드 정산에서 앞서 터진 내 공격 1장당 피해 {d}',(S,i,P,T,x,t)=>hitR(S,i,t,5,P.atk),{dm:5});
+def('dg','R','회피',1,'s',1,'shield','방어도 {b}',(S,i,P)=>blk(S,i,3+gw(P)*2),{bv:5,ret:{k:'b',step:2,max:3}});
+def('vs','R','급소 찌르기',1,'s',1,'sword','이번 라운드 공격 타격마다 +3',(S,i,P)=>{const v=3+(relic(P,'hone')?2:0);P.foc=(P.foc||0)+v;fxp(S,'st',i,'foc',v)});
 def('ki','R','살기',1,'p',1,'sun','투지 +1, 카드 1장 뽑기',(S,i)=>{st(S,i,'str',1);draw(S,i,1)});
-def('wl','R','비명',1,'s',1,'skull','모든 상대에게 약화 2',(S,i)=>{for(const k of others(S,i))st(S,k,'weak',2)},{x:1,aoe:1});
-def('sp','R','전염',1,'s',1,'flask','대상의 독만큼 다른 적 1명에게도 독',(S,i,P,T,x,t)=>{const n=(T&&T.poi)||0;if(!n)return;const os=anyTargets(S,i).filter(k=>k!==t);if(!os.length)return;st(S,os[rnd(os.length)],'poi',n)},{o:1});
+def('wl','R','비명',1,'s',1,'skull','모든 상대에게 약화 2 (자리를 안 씀)',(S,i)=>{for(const k of others(S,i))if(S.p[k].hp>0)st(S,k,'weak',2)},{x:1,aoe:1});
+def('sp','R','전염',1,'s',1,'flask','첫 대상의 독만큼 둘째 대상에게도 독 (두 대상 모두 자리 필요)',(S,i,P,T,x,t)=>{const t2=CUR&&CUR.t2;const n=(T&&T.poi)||0;if(!n||t2==null||t2===t)return;st(S,t2,'poi',n)},{o:1,two:1});
 def('pb','R','독 폭발',2,'s',1,'flask','대상의 독만큼 바로 피해 (방어도 무시), 그 독은 사라짐',(S,i,P,T,x,t)=>{if(!T||!T.poi)return;const d=T.poi;T.poi=0;pureDmg(S,i,t,d)},{o:1,x:1});
 const needT=c=>(c.t==='a'&&!c.aoe)||!!c.o;
 
-/* ---------- engine ---------- */
-// 예고 공격: 공격 카드는 대상 머리 위에 "의도"로 올라가고, 맞는 사람의 턴 끝에 터진다
+/* ---------- engine (v5: 동시 라운드 공격 → 대응 → 정산) ---------- */
+// 한 라운드: roundStart → 공격 단계(ph 'atk') → 대응 단계('rsp') → 정산(settle) → (짝수 라운드) 상점('shop') → 다음 라운드
+// 공격 카드(상대를 고르는 카드·광역)는 걸 때 "예고(S.it)"만 생기고, 카드 효과 전부가 정산 때 일어난다.
 const MT=-2; // 몬스터 대상 번호
 const ent=(S,t)=>t===MT?S.m:S.p[t];
 const LO=d=>d,HI=d=>d; // 피해는 고정값
-const SD_ROUND=20; // 서든데스 시작 라운드
-function fxp(S,k,i,v,w){if(window.__fxh)window.__fxh(S,k,i,v,w);S.fxn++;S.fx.push({id:S.fxn,k,i,v,w});if(S.fx.length>30)S.fx.shift()}
+const SD_ROUND=9; // 독안개 시작 라운드 (이름은 옛 코드 호환)
+const fogDmg=r=>r<SD_ROUND?0:4+2*(r-SD_ROUND);
+function fxp(S,k,i,v,w){if(window.__fxh)window.__fxh(S,k,i,v,w);S.fxn++;S.fx.push({id:S.fxn,k,i,v,w});if(S.fx.length>60)S.fx.shift()}
 const relic=(P,k)=>!!(P&&P.rl&&P.rl.includes(k));
 // 취약: 받는 피해 타격마다 +2, 약화: 주는 피해 타격마다 −2
-function calc(P,T,base,sm=1){let d=base+(P.str||0)*sm+(P.foc||0);if(P.rage&&P.hp*2<=P.mh)d+=4*P.rage;if(P.hp*2<=P.mh&&P.rl&&P.rl.includes('blood'))d+=2;if(P.weak>0)d-=2;if(T&&T.vul>0)d+=2;if(T&&T.rl&&T.rl.includes('eye'))d-=2;return Math.max(0,d)}
+function calc(P,T,base,sm=1){let d=base+(P.str||0)*sm+(P.foc||0);if(P.rage&&P.hp*2<=P.mh)d+=4*P.rage;if(P.hp*2<=P.mh&&P.rl&&P.rl.includes('blood'))d+=2;if(P.weak>0)d-=2;if(T&&T.vul>0)d+=2;if(T&&T.rl&&T.rl.includes('eye'))d-=1;return Math.max(0,d)}
 function others(S,i){const o=[];S.p.forEach((p,k)=>{if(k!==i&&!p.dead)o.push(k)});return o}
 const monUp=S=>!!(S.m&&!S.m.dead);
-// 다른 사람의 공격이 이미 걸려 있는 대상에게 추가로 거는 공격은 피해 절반
-function lockedBy(S,k,i){const x=S.it.find(x=>x.t===k&&x.a!==MT&&x.a!==i);return x?x.a:-1}
+const lockedBy=()=>-1; // (옛 호환) 피해 절반 규칙은 없어지고 자리 규칙으로 대체
 function atkTargets(S,i){const o=others(S,i);if(monUp(S))o.push(MT);return o}
-let HALF=false,NOGOLD=false,ACT=-1;
+let ACT=-1,CUR=null,NOGOLD=false;
 function anyTargets(S,i){const o=others(S,i);if(monUp(S))o.push(MT);return o}
-function targetsFor(S,i,c){return c.t==='a'?atkTargets(S,i):anyTargets(S,i)}
+function targetsFor(S,i,c){return atkTargets(S,i)}
 function targets(S,i){return atkTargets(S,i)}
-function kos(S){S.p.forEach((p,k)=>{if(!p.dead&&p.hp<=0){p.hp=0;p.dead=true;if(p.lastBy!=null&&p.lastBy!==k)stat(S,p.lastBy,'k',1);p.ds.push(...p.hd);p.hd=[];p.blk=0;S.out.push(k);S.it=S.it.filter(x=>x.t!==k&&x.a!==k);fxp(S,'ko',k)}});
- if(S.win==null){const al=others(S,-1);if(al.length<=1)S.win=al.length?al[0]:S.out[S.out.length-1]}}
-let REC=null; // 공격 카드를 쓸 때 대상에게 가는 효과를 기록해 두는 곳
+const isAtk=c=>c.t==='a'||!!c.o||!!c.aoe; // 공격 단계에서만 쓰는 카드
+const rkOf=(S,i)=>S.ord.indexOf(i); // 이번 라운드 순번 (작을수록 빠름)
+// 사망 판정: 정산 중에는 미루고(체력 0 이하여도 예고는 계속 터짐), 정산 끝·라운드 시작 때 한 번에
+function kos(S){if(S.ph==='settle')return;reap(S)}
+function reap(S){const h0=S.p.map(p=>p.hp);const died=[];S.p.forEach((p,k)=>{if(!p.dead&&p.hp<=0){p.hp=0;p.dead=true;p.done=true;if(p.lastBy!=null&&p.lastBy!==k)stat(S,p.lastBy,'k',1);p.ds.push(...p.hd);p.hd=[];p.blk=0;S.out.push(k);died.push(k);fxp(S,'ko',k)}});
+ if(S.win==null&&died.length){const al=others(S,-1);if(al.length<=1){S.wins=al.length?[al[0]]:(m=>died.filter(k=>h0[k]===m))(Math.max(...died.map(k=>h0[k])));S.win=S.wins[0];S.ph='end'}}}
 // 판 끝 결과 화면용 통계
 function stat(S,i,k,v){if(!S.st||i==null||i<0||!S.st[i])return;S.st[i][k]=(S.st[i][k]||0)+v}
 function gain(S,i,n){if(i<0||!n||NOGOLD)return;const P=S.p[i];if(!P||P.dead)return;const v=relic(P,'greed')?Math.floor(n*1.5):n;P.g+=v;stat(S,i,'g',v)}
-function giveItem(S,a){const P=S.p[a];const ks=Object.keys(ITEM);const k=ks[rnd(ks.length)];if(P.it.length<(relic(P,'bag')?5:3)){P.it.push(k);fxp(S,'item',a,k)}else{gain(S,a,20);fxp(S,'gold',a,20)}}
-function monKilled(S,a){const m=S.m;
- if(m.kind==='slime'&&!m.split){m.split=1;m.mh=Math.ceil(m.mh/2);m.hp=m.mh;m.blk=0;m.nm='작은 슬라임';fxp(S,'split',MT,m.nm);return}
- m.dead=true;m.hp=0;S.it=S.it.filter(x=>x.a!==MT);fxp(S,'mko',MT,m.nm,a);stat(S,a,'m',1);
- if(a>=0&&!S.p[a].dead){const P=S.p[a];gain(S,a,15);giveItem(S,a);
-  if(m.kind==='goblin'&&m.loot){gain(S,a,m.loot);fxp(S,'gold',a,m.loot)}
-  if(m.kind==='wolf')giveItem(S,a);
-  if(m.kind==='dragon'){const rs=relicPool(P);if(rs.length){gotRelic(S,a,rs[rnd(rs.length)])}}
-  if(relic(P,'trophy')){P.mh+=5;P.hp+=5;fxp(S,'heal',a,5)}
-  P.rw=offer(P.hero).concat(m.kind==='lich'?offer(P.hero).slice(0,1):[]).filter((c,k,arr)=>arr.indexOf(c)===k);
-  if(P.ai){const o=P.rw.slice().sort((x,y)=>K[y].r-K[x].r);takeRw(S,a,P.rw.indexOf(o[0]))}else fxp(S,'rw',a)}}
-// 복수의 낙인: 예고 걸 때(=낼 때) 보너스, 터질 때는 다시 안 붙임
-const brandB=(S,a,t)=>(!INRES&&a>=0&&S.p[a]&&S.p[a].brand&&S.p[a].brand[t])?4:0;
-function hit(S,a,t,base,hits=1,sm=1,pierce=false){base+=brandB(S,a,t);if(REC&&t===REC.t){REC.ops.push(['h',base+((S.p[a]&&S.p[a].foc)||0),hits,sm,pierce?1:0]);return}
+const ITEM={}; // 물약은 폐기 (UI 호환용 빈 표)
+function monKilled(S,a){const m=S.m;if(!m||m.dead)return;m.dead=true;m.hp=0;S.it=S.it.filter(x=>x.a!==MT);fxp(S,'mko',MT,m.nm,a);
+ const P=a>=0?S.p[a]:null,ok=!!(P&&!P.dead&&P.hp>0);(S.mlog=S.mlog||[]).push({k:m.kind,r:S.round,a,ok});
+ if(!ok)return; // 죽은(체력 0 이하) 사람의 막타는 보상 없음
+ stat(S,a,'m',1);gain(S,a,m.gold);fxp(S,'gold',a,m.gold);
+ if(m.kind==='dragon'){const rs=relicPool(P);if(rs.length)gotRelic(S,a,rs[rnd(rs.length)])}
+ else{P.rw=offer(P.hero);if(P.ai){const o=P.rw.slice().sort((x,y)=>K[y].r-K[x].r);takeRw(S,a,P.rw.indexOf(o[0]))}else fxp(S,'rw',a)}
+ if(relic(P,'trophy')){P.mh+=5;P.hp+=5;fxp(S,'heal',a,5)}}
+// 복수의 낙인: 지난 라운드 나에게 공격을 건 사람에게 거는 공격 피해 +2
+const brandB=(S,a,t)=>(a>=0&&t>=0&&S.p[a]&&S.p[a].brand&&S.p[a].brand[t])?2:0;
+function hit(S,a,t,base,hits=1,sm=1,pierce=false){base+=brandB(S,a,t);
  const P=a===MT?S.m:S.p[a],T=ent(S,t);
- for(let h=0;h<hits;h++){if(S.win!=null||!T||T.dead||!P||P.dead)return;let d=calc(P,T,base,sm);if(HALF)d=Math.floor(d/2);
-  if(a!==MT){if(t===MT&&relic(P,'hunt'))d+=3;if(t===S.bty&&relic(P,'hunter'))d+=2}
+ for(let h=0;h<hits;h++){if(S.win!=null||!T||T.dead||!P||P.dead)return;if(t>=0&&T.hp<=0)return;let d=calc(P,T,base,sm);
+  if(a!==MT){if(t===MT&&relic(P,'hunt'))d+=3}
   if(t!==MT&&relic(T,'greed'))d+=1;
-  if(t===MT&&T.kind==='skel'&&T.blk>0)d=Math.max(0,d-2);
   const ab=pierce?0:Math.min(T.blk,d);T.blk-=ab;T.hp-=d-ab;fxp(S,'hit',t,d-ab,ab);if(t>=0){stat(S,t,'b',ab);stat(S,t,'tk',d-ab);if(a>=0&&a!==t){stat(S,a,'d',d-ab);T.lastBy=a}}else if(a>=0)stat(S,a,'md',d-ab);
   if(t!==MT)gain(S,t,ab); // 막아낸 피해만큼 돈
-  if(a!==MT)gain(S,a,(d-ab)*(S.bty===t?2:1)); // 들어간 피해만큼 돈 (현상금이면 2배)
+  if(a!==MT)gain(S,a,d-ab); // 들어간 피해만큼 돈
   if(t!==MT&&ab>=2&&relic(T,'mirror')&&a!==t){const r=Math.floor(ab/2);P.hp-=r;fxp(S,'hit',a,r,0);if(a===MT&&P.hp<=0){monKilled(S,t);return}}
   if(T.thorns>0&&a!==t){P.hp-=T.thorns;fxp(S,'hit',a,T.thorns,0);if(a>=0&&t>=0){stat(S,t,'d',T.thorns);P.lastBy=t}if(a===MT&&P.hp<=0){monKilled(S,t);return}}
   if(t===MT&&T.hp<=0){monKilled(S,a);return}
   kos(S)}}
-function hitR(S,a,t,dm,hits=1,sm=1){if(REC&&t===REC.t){REC.ops.push(['r',dm+brandB(S,a,t)+((S.p[a]&&S.p[a].foc)||0),hits,sm]);return}
- for(let h=0;h<hits;h++){const T=ent(S,t);if(S.win!=null||!T||T.dead)return;hit(S,a,t,LO(dm)+rnd(HI(dm)-LO(dm)+1),1,sm)}}
+function hitR(S,a,t,dm,hits=1,sm=1){for(let h=0;h<hits;h++){const T=ent(S,t);if(S.win!=null||!T||T.dead)return;hit(S,a,t,dm,1,sm)}}
 function blk(S,i,n){const P=S.p[i];if(ACT===i&&P.fort)n+=P.fort;P.blk+=n;fxp(S,'blk',i,n)}
-// 방어도를 무시하는 바로 들어가는 피해 (독 폭발)
-function pureDmg(S,a,t,d){const T=ent(S,t);if(!T||T.dead||d<=0)return;T.hp-=d;fxp(S,'hit',t,d,0);if(t>=0&&a>=0&&a!==t){stat(S,a,'d',d);stat(S,t,'tk',d);T.lastBy=a}if(a>=0&&a!==t)gain(S,a,d*(S.bty===t?2:1));if(t===MT&&T.hp<=0){monKilled(S,a);return}kos(S)}
+// 방어도를 무시하고 바로 들어가는 피해 (독 폭발)
+function pureDmg(S,a,t,d){const T=ent(S,t);if(!T||T.dead||d<=0)return;T.hp-=d;fxp(S,'hit',t,d,0);if(t>=0&&a>=0&&a!==t){stat(S,a,'d',d);stat(S,t,'tk',d);T.lastBy=a}if(a>=0&&a!==t)gain(S,a,d);if(t===MT&&T.hp<=0){monKilled(S,a);return}kos(S)}
 function lose(S,i,n){S.p[i].hp-=n;fxp(S,'hit',i,n,0);kos(S)}
 function heal(S,i,n){const P=S.p[i];const v=Math.min(n,P.mh-P.hp);if(v>0){P.hp+=v;fxp(S,'heal',i,v)}}
-function st(S,i,k,n){if(REC&&i===REC.t){REC.ops.push(['s',k,n]);return}const T=ent(S,i);if(!n||!T||T.dead)return;if(k==='poi'&&n>0&&ACT>=0&&ACT!==i)T.poiBy=ACT;if(k==='poi'&&n>0&&ACT>=0&&relic(S.p[ACT],'root'))n+=1;T[k]=(T[k]||0)+n;fxp(S,'st',i,k,n)}
+function st(S,i,k,n){const T=ent(S,i);if(!n||!T||T.dead)return;if(k==='poi'&&n>0&&ACT>=0&&ACT!==i)T.poiBy=ACT;if(k==='poi'&&n>0&&ACT>=0&&relic(S.p[ACT],'root'))n+=1;T[k]=(T[k]||0)+n;fxp(S,'st',i,k,n)}
 function draw(S,i,n){const P=S.p[i];for(let k=0;k<n;k++){if(!P.dr.length){if(!P.ds.length)break;P.dr=shuf(P.ds);P.ds=[]}const u=P.dr.pop();(P.hd.length>=10?P.ds:P.hd).push(u)}}
-function mkP(d){const H=HERO[d.hero];return{nm:d.nm,hero:d.hero,ai:!!d.ai,dead:false,tg:-1,hb:[],hp:H.hp,mh:H.hp,blk:0,en:0,str:d.hero==='W'?1:0,vul:0,weak:0,poi:0,thorns:0,ven:d.hero==='R'?1:0,ward:d.hero==='M'?3:0,enMod:0,atk:0,
- g:0,it:[],rl:[],rw:null,so:false,shop:null,rmN:0,nb:0,flag:0,pd:0,gw:{},fort:0,rage:0,foc:0,brand:{},leak:0,chg:d.hero==='M'?2:0,amp:0,cards:d.cards.slice(),dr:(()=>{const a=shuf(d.cards.map((_,k)=>k));const inn=a.filter(u=>K[d.cards[u]]&&K[d.cards[u]].inn);return [...a.filter(u=>!inn.includes(u)),...inn]})(),hd:[],ds:[],ex:[]}}
-// 예상 피해 (툴팁·AI용)
-function intDmg(S,x){const A=x.a===MT?S.m:S.p[x.a],T=ent(S,x.t);if(!A||!T)return 0;let s=0;for(const o of x.ops){if(o[0]==='h'||o[0]==='d')s+=calc(A,T,o[1],o[3]==null?1:o[3])*(o[2]||1);else if(o[0]==='r'){const lo=calc(A,T,LO(o[1]),o[3]),hi=calc(A,T,HI(o[1]),o[3]);s+=Math.round((lo+hi)/2)*o[2]}}return x.half?Math.floor(s/2):s}
-function incoming(S,i){return S.it.filter(x=>x.t===i).reduce((s,x)=>s+intDmg(S,x),0)}
-let INRES=false;
-function runOps(S,x,a,t){HALF=!!x.half;const ir=INRES;INRES=true;try{return runOps0(S,x,a,t)}finally{INRES=ir}}
-function runOps0(S,x,a,t){HALF=!!x.half;const prev=ACT;ACT=a;try{for(const o of x.ops){if(S.win!=null)break;const T=ent(S,t);if(!T||T.dead)break;
-  if(o[0]==='h')hit(S,a,t,o[1],o[2],o[3],!!o[4]);else if(o[0]==='r')hitR(S,a,t,o[1],o[2],o[3]);else if(o[0]==='s')st(S,t,o[1],o[2]);
-  else if(o[0]==='g'&&t>=0){const v=Math.min(o[1],S.p[t].g);S.p[t].g-=v;if(S.m)S.m.loot=(S.m.loot||0)+v;fxp(S,'steal',t,v)}
-  else if(o[0]==='c'&&t>=0){const Q=S.p[t];Q.cards.push('wd');Q.ds.push(Q.cards.length-1);fxp(S,'st',t,'wd',1)}
-  else if(o[0]==='d'&&t>=0){const Q=S.p[t],h0=Q.hp;hit(S,a,t,o[1],1,1);const dealt=Math.max(0,h0-Q.hp);if(S.m&&!S.m.dead&&dealt){S.m.hp=Math.min(S.m.mh,S.m.hp+dealt);fxp(S,'heal',MT,dealt)}}}}
- finally{HALF=false;ACT=prev}}
-function resolveOn(S,t){const mine=S.it.filter(x=>x.t===t);S.it=S.it.filter(x=>x.t!==t);
- for(const x of mine){if(x.delay>0){x.delay--;S.it.push(x);continue}
-  if(S.win!=null||S.p[t].dead)break;const A=x.a===MT?S.m:S.p[x.a];if(!A||A.dead)continue;
-  // 뒤틀린 거울: 30% 확률로 공격한 사람에게 되돌아감
-  fxp(S,'res',t,x.code||('@'+(x.lab||'')),x.a);runOps(S,x,x.a,t);
-  if(x.a!==MT&&relic(A,'fang')&&!S.p[t].dead)st(S,t,'poi',2)}}
-function addInt(S,x){S.it.push(x);const T=S.p[x.t];if(T&&x.a>=0&&relic(T,'brand')){T.brand=T.brand||{};T.brand[x.a]=1}if(T&&relic(T,'bell')){T.nb+=3;fxp(S,'st',x.t,'bell',3)}}
-// 몬스터: 종마다 고유 패턴. 약하게 (공격 4부터 레벨당 +1. 체력 15 + 레벨당 6)
+function mkP(d){const H=HERO[d.hero];return{nm:d.nm,hero:d.hero,ai:!!d.ai,dead:false,done:false,tg:-1,hb:[],hp:H.hp,mh:H.hp,blk:0,en:0,str:d.hero==='W'?1:0,vul:0,weak:0,poi:0,thorns:0,ven:d.hero==='R'?1:0,ward:d.hero==='M'?1:0,enMod:0,atk:0,
+ g:0,it:[],rl:[],rw:null,so:false,shop:null,rmN:0,nb:0,flag:0,pd:0,gw:{},fort:0,rage:0,foc:0,brand:{},brandN:{},leak:0,chg:d.hero==='M'?2:0,amp:0,cards:d.cards.slice(),dr:(()=>{const a=shuf(d.cards.map((_,k)=>k));const inn=a.filter(u=>K[d.cards[u]]&&K[d.cards[u]].inn);return [...a.filter(u=>!inn.includes(u)),...inn]})(),hd:[],ds:[],ex:[]}}
+// ---- 예고 ----
+// 플레이어 예고: {a 공격자, t 대상(광역은 -1), t2(전염의 둘째 대상), aoe, code, u 카드번호, cost, n 걸린 순서, b 건 순간 방어도, pre 같은 대상에 이미 걸린 내 공격 있었는지}
+// 몬스터 예고: {a:MT, t, lab, ops}
+const underAtk=(S,i)=>S.it.some(x=>x.t===i||(x.aoe&&x.a!==i));
+function attackersOn(S,i){const o=[];for(const x of S.it)if(x.a>=0&&x.a!==i&&(x.t===i||x.t2===i||x.aoe)&&!o.includes(x.a))o.push(x.a);return o}
+// 예상 피해 (툴팁·AI용). v: 광역이면 맞는 사람
+function estInt(S,x,v){const A=x.a===MT?S.m:S.p[x.a];if(!A)return 0;const t=v!=null?v:x.t,T=ent(S,t);if(!T)return 0;
+ if(x.a===MT){let s=0;for(const o of x.ops)if(o[0]==='h')s+=calc(A,T,o[1],o[3]==null?1:o[3])*(o[2]||1);return s}
+ const c=K[x.code];if(!c)return 0;const dm=(b,h=1,sm=1)=>calc(A,T,b,sm)*h;
+ switch(x.code){case 'ww':return dm(5,x.cost||1);case 'rd':return dm(3,3);case 'cl':return dm(4,Math.min(6,(A.chg||0)+1));case 'fb':return dm(8+(A.chg||0)*3);case 'mt':return dm(14+(A.chg||0)*2);
+  case 'fn':return dm(5,(A.atk||0)+S.it.filter(y=>y.a===x.a&&y.n<x.n&&K[y.code]&&K[y.code].t==='a').length);case 'bd':return dm(x.b||0);case 'ch':return dm(S.it.some(y=>y!==x&&y.a===x.a&&y.t===x.t)?12:6);
+  case 'pb':return T.poi||0;case 'cn':return Math.round(dm(10)/2);case 'dp':case 'co':case 'fg':case 'sp':case 'wl':return 0}
+ return c.dm!=null?dm(c.dm,1,c.sm||1):0}
+function intDmg(S,x,v){return estInt(S,x,v)}
+function incoming(S,i){let s=0;for(const x of S.it){if(x.a===MT){if(x.t===i)s+=estInt(S,x)}else if(x.aoe){if(x.a!==i)s+=estInt(S,x,i)}else if(x.t===i)s+=estInt(S,x)}return s}
+function plannedOn(S,t){let s=0;for(const x of S.it){if(x.a===MT)continue;if(x.aoe){if(t>=0&&x.a!==t)s+=estInt(S,x,t)}else if(x.t===t)s+=estInt(S,x)}return s}
+// ---- 자리: 한 사람에게 공격자 2명까지 (광역·몬스터는 자리 안 씀) ----
+function holdersOf(S,t){const h=[];for(const x of S.it){if(x.a<0||x.aoe)continue;if((x.t===t||x.t2===t)&&!h.includes(x.a))h.push(x.a)}return h}
+const worstOf=(S,h)=>h.reduce((m,k)=>rkOf(S,k)>rkOf(S,m)?k:m,h[0]);
+// a가 t에 새 공격을 걸 수 있나 (이미 자리가 있거나, 빈자리가 있거나, 순번이 더 빠르면 밀어냄. 마지막 5초 S.lock5면 만석 대상 신규 금지)
+function seatFree(S,a,t){if(t===MT||t<0)return true;const h=holdersOf(S,t);if(h.includes(a)||h.length<2)return true;if(S.lock5)return false;return rkOf(S,a)<rkOf(S,worstOf(S,h))}
+// 예고 취소 + 카드·에너지 환불 (자리에서 밀렸을 때, 또는 내가 거둘 때)
+function cancelInt(S,x,bump){S.it=S.it.filter(y=>y!==x);const P=S.p[x.a];if(!P)return;P.hd.push(x.u);P.en+=x.cost;if(x.gw)P.gw[x.u]=x.gw;stat(S,x.a,'c',-1);fxp(S,'cancel',x.t,x.code,x.a);if(bump){P.done=false;if(S.ph==='rsp'){}}}
+// ---- 몬스터 ----
 const MONS=[
- {k:'slime',nm:'슬라임',ic:'🟢',sp:'처음 쓰러지면 체력 절반의 작은 슬라임으로 한 번 더 일어남'},
- {k:'goblin',nm:'고블린 도적',ic:'👺',sp:'훔친 돈을 들고 3라운드 뒤 도망감. 잡으면 훔친 돈도 받음'},
- {k:'skel',nm:'해골 기사',ic:'💀',sp:'방어도가 있을 때 받는 피해 타격마다 −2'},
- {k:'wolf',nm:'늑대인간',ic:'🐺',sp:'체력 절반 아래면 광폭화: 매 라운드 2명을 노림. 잡으면 물약 1개 더'},
- {k:'golem',nm:'석상 골렘',ic:'🗿',sp:'가시 2. 한 라운드 힘을 모았다가 다음 라운드 큰 한 방'},
- {k:'fire',nm:'불의 정령',ic:'🔥',sp:'때리면 가시 1. 불꽃(독)과 폭발(모두에게 작은 피해)을 번갈아 씀'},
- {k:'lich',nm:'리치',ic:'☠',sp:'상처 카드를 덱에 넣고, 준 피해만큼 회복. 잡으면 카드 보상 1장 더 보여줌'},
- {k:'dragon',nm:'고대 용',ic:'🐉',sp:'숨결(모두) → 꼬리치기 → 숨 고르기(취약: 받는 피해 증가). 잡으면 유물 1개'}];
-function mkMon(lvl){const b=MONS[(lvl-1)%MONS.length];const hp=15+6*(lvl-1);return{k:b.k,kind:b.k,nm:b.nm,ic:b.ic,sp:b.sp,lvl,hp,mh:hp,blk:0,str:0,vul:0,weak:0,poi:0,thorns:b.k==='golem'?2:b.k==='fire'?1:0,enMod:0,dead:false,pi:0,age:0,loot:0,split:0,charge:0}}
-function monTargets(S,n){const al=others(S,-1);if(!al.length)return [];
- const bait=al.find(k=>relic(S.p[k],'bait')&&al.includes(S.p[k].tg)&&S.p[k].tg!==k);let pool=al.filter(k=>!relic(S.p[k],'cloak'));if(!pool.length)pool=al;
- const out=[];if(bait!=null)out.push(S.p[bait].tg);while(out.length<Math.min(n,pool.length)){const t=pool[rnd(pool.length)];if(!out.includes(t))out.push(t)}return out}
-function monPlan(S){const m=S.m;if(!monUp(S)||S.it.some(x=>x.a===MT))return;const L=m.lvl,A=3+L;const al=others(S,-1);if(!al.length)return;
- const push=(t,lab,ops)=>{addInt(S,{a:MT,t,code:'',lab,ops});fxp(S,'int',t,lab,MT)};
- const one=(lab,ops)=>{for(const t of monTargets(S,1))push(t,lab,ops)};
- const all=(lab,ops)=>{for(const t of al)push(t,lab,ops)};
- const p=m.pi++;
- if(m.kind==='slime'){if(p%2===0)one('박치기',[['h',A,1,1]]);else one('끈적이기',[['h',A-2,1,1],['s','weak',1]])}
- else if(m.kind==='goblin'){if(p%2===0)one('찌르기',[['h',A,1,1]]);else one('훔치기',[['h',A-3,1,1],['g',15]])}
- else if(m.kind==='skel'){if(p%2===0){m.blk+=4+L;one('방패 치기',[['h',A-3,1,1]])}else one('내려찍기',[['h',A+2,1,1]])}
- else if(m.kind==='wolf'){const n=m.hp<=m.mh/2?2:1;for(const t of monTargets(S,n))push(t,n>1?'광폭 할퀴기':'할퀴기',[['h',Math.ceil(A/2),2,1]])}
- else if(m.kind==='golem'){if(!m.charge){m.charge=1;fxp(S,'st',MT,'charge',1)}else{m.charge=0;one('강타',[['h',A*2,1,1]])}}
- else if(m.kind==='fire'){if(p%2===0)one('불꽃',[['h',A-2,1,1],['s','poi',2]]);else all('폭발',[['h',Math.ceil(A/3),1,1]])}
- else if(m.kind==='lich'){if(p%2===0)one('저주',[['h',A-3,1,1],['c']]);else one('생명 흡수',[['d',A,1,1]])}
- else if(m.kind==='dragon'){const q=p%3;if(q===0)all('숨결',[['h',Math.ceil(A/2),1,1]]);else if(q===1)one('꼬리치기',[['h',A+2,1,1]]);else{m.vul=1;fxp(S,'st',MT,'vul',1)}}}
-function roundStart(S){const al=others(S,-1);
- for(const k of al){const P=S.p[k];gain(S,k,10+(relic(P,'purse')?6:0));
-  if(relic(P,'dice')){const r=rnd(5);if(r===0){gain(S,k,15);fxp(S,'gold',k,15)}else if(r===1)giveItem(S,k);else if(r===2)heal(S,k,8);else if(r===3)lose(S,k,6);else{P.nb+=8;fxp(S,'st',k,'bell',8)}}
-  if(relic(P,'doll')){const mine=S.it.filter(x=>x.t===k);const x=mine.length?mine[rnd(mine.length)]:null;const os=x?others(S,k).filter(o=>o!==x.a):[];if(x&&os.length){const to=os[rnd(os.length)];x.t=to;fxp(S,'doll',k,to)}}}
- // 현상금: 돈 1등 (혼자일 때만)
- let best=-1,bg=0,tie=false;for(const k of al){const g=S.p[k].g;if(g>bg){bg=g;best=k;tie=false}else if(g===bg)tie=true}S.bty=!tie&&bg>0?best:-1;if(S.bty>=0){fxp(S,'bty',S.bty);if(relic(S.p[S.bty],'crown'))heal(S,S.bty,4)}
- // 몬스터
- if(!S.m||S.m.dead){const L=S.m?S.m.lvl+1:1;if(S.round>1||!S.m){S.m=mkMon(L);fxp(S,'mon',MT,S.m.nm)}}
- const m=S.m;if(monUp(S)){m.age++;if(m.kind==='goblin'&&m.age>3){m.dead=true;S.it=S.it.filter(x=>x.a!==MT);fxp(S,'flee',MT,m.nm,m.loot);return}
-  m.blk=0;if(m.poi>0){m.hp-=m.poi;fxp(S,'poi',MT,m.poi);m.poi--;if(m.hp<=0)monKilled(S,-1)}if(m.vul>0)m.vul--;if(m.weak>0)m.weak--}
- monPlan(S)}
-function newGame(ds,rd){DUO=ds.length===2;const S={v:4,rd,seq:0,fx:[],fxn:0,round:1,win:null,ack:ds.map(()=>0),out:[],it:[],m:null,bty:-1,shopPh:false,shopR:0,shopNext:0,p:ds.map(mkP)};S.st=ds.map(()=>({d:0,b:0,tk:0,g:0,c:0,m:0,md:0,k:0,top:{}}));if(DUO)for(const P of S.p){P.mh=Math.round(P.mh*(P.hero==='R'?1.3:1.5));P.hp=P.mh}S.first=rnd(ds.length);S.turn=S.first;if(ds.length===2)S.p[1-S.first].enMod=1;roundStart(S);startT(S,S.first);if(S.p[S.turn].dead&&S.win==null)nextTurn(S);return S}
-// 상점: 3라운드가 끝날 때마다 모두 함께. 카드 5장, 유물 2개, 다시 뽑기
-const SHOPEVERY=3,CARDPRICE=30,RELICPRICE=80;
+ {k:'slime',nm:'슬라임',ic:'🟢',per:7,gold:30,r:3,sp:'3라운드에 나타나 2라운드 머묾. 박치기 10. 잡으면 골드 30 + 카드 3장 중 1'},
+ {k:'wolf',nm:'늑대인간',ic:'🐺',per:12,gold:40,r:6,sp:'6라운드에 나타나 2라운드 머묾. 할퀴기 8×2. 잡으면 골드 40 + 카드 3장 중 1'},
+ {k:'dragon',nm:'고대 용',ic:'🐉',per:18,gold:60,r:8,sp:'8라운드에 나타나 2라운드 머묾. 불꽃 20. 잡으면 골드 60 + 유물 1'}];
+function mkMon(lvl,n=1){const b=MONS[(Math.max(1,lvl)-1)%MONS.length];const hp=b.per*n;return{k:b.k,kind:b.k,nm:b.nm,ic:b.ic,sp:b.sp,lvl:Math.max(1,lvl),hp,mh:hp,blk:0,str:0,vul:0,weak:0,poi:0,thorns:0,enMod:0,dead:false,pi:0,age:0,loot:0,gold:b.gold}}
+// 몬스터 대상: 라운드 시작 때 남은 체력 비율 1등, 동률이면 순번이 늦은 사람
+function monTarget(S){let best=-1,br=-1;for(const k of S.ord){const P=S.p[k];if(P.dead)continue;const r=P.hp/P.mh;if(r>=br){br=r;best=k}}return best}
+function monPlan(S){const m=S.m;if(!monUp(S))return;const t=monTarget(S);if(t<0)return;
+ const lab=m.kind==='slime'?'박치기':m.kind==='wolf'?'할퀴기':'불꽃';
+ const ops=m.kind==='slime'?[['h',10,1,1]]:m.kind==='wolf'?[['h',8,2,1]]:[['h',20,1,1]];
+ S.it.push({a:MT,t,code:'',lab,ops});fxp(S,'int',t,lab,MT)}
+// ---- 라운드 시작 ----
+function roundStart(S){const n=S.p.length;S.ord=Array.from({length:n},(_,k)=>(S.first+S.round-1+k)%n);
+ S.ph='start';S.it=[];S.lock5=false;S.nq=0;fxp(S,'round',-1,S.round);
+ // 독 틱 (방어 무시, 건 다음 라운드 시작부터)
+ for(const k of S.ord){const P=S.p[k];if(P.dead)continue;if(P.poi>0){P.hp-=P.poi;fxp(S,'poi',k,P.poi);stat(S,k,'tk',P.poi);if(P.poiBy!=null&&P.poiBy!==k){stat(S,P.poiBy,'d',P.poi);P.lastBy=P.poiBy}P.poi--}}
+ reap(S);if(S.win!=null)return;
+ for(const k of S.ord){const P=S.p[k];if(P.dead)continue;P.blk=0;P.hb=[];P.atk=0;P.foc=0;P.pd=0;P.tg=-1;P.thorns=relic(P,'spike')?2:0;P.done=false;P.bellBy={};
+  gain(S,k,10+(relic(P,'purse')?6:0));
+  if(relic(P,'dice')){const r=rnd(5);if(r===0){gain(S,k,15);fxp(S,'gold',k,15)}else if(r===1){gain(S,k,10);fxp(S,'gold',k,10)}else if(r===2)heal(S,k,8);else if(r===3)lose(S,k,6);else{P.nb+=8;fxp(S,'st',k,'bell',8)}}
+  if(P.ward>0)blk(S,k,P.ward);if(P.amp>0)chg(S,k,P.amp);if(P.leak>0&&P.chg>0){P.chg=Math.max(0,P.chg-P.leak);fxp(S,'st',k,'leak',-P.leak)}
+  if(P.nb>0){blk(S,k,P.nb+(relic(P,'hide')?1:0));P.nb=0}
+  P.en=3+(relic(P,'pact')?1:0);
+  if(relic(P,'pact'))lose(S,k,3);
+  draw(S,k,5)}
+ reap(S);if(S.win!=null)return;
+ // 몬스터: 2라운드 머물고 떠남. 3·6·8라운드에 등장
+ if(S.m){if(S.m.dead||S.m.age>=1){if(!S.m.dead)fxp(S,'flee',MT,S.m.nm,0);S.m=null}else S.m.age++}
+ const sp=MONS.findIndex(b=>b.r===S.round);if(sp>=0&&!S.m){S.m=mkMon(sp+1,others(S,-1).length);fxp(S,'mon',MT,S.m.nm)}
+ if(monUp(S)){const m=S.m;m.blk=0;if(m.poi>0){m.hp-=m.poi;fxp(S,'poi',MT,m.poi);m.poi--;if(m.hp<=0)monKilled(S,-1)}if(m.vul>0)m.vul--;if(m.weak>0)m.weak--}
+ monPlan(S);
+ S.ph='atk';S.p.forEach(P=>{P.done=P.dead})}
+function newGame(ds,rd){DUO=ds.length===2;const S={v:5,rd,seq:0,fx:[],fxn:0,round:1,win:null,wins:[],ack:ds.map(()=>0),out:[],it:[],m:null,bty:-1,ph:'start',turn:-1,ord:[],lock5:false,nq:0,mlog:[],shopMini:0,shopPh:false,shopR:0,shopNext:0,p:ds.map(mkP)};S.st=ds.map(()=>({d:0,b:0,tk:0,g:0,c:0,m:0,md:0,k:0,top:{}}));S.first=rnd(ds.length);roundStart(S);return S}
+// ---- 단계 진행 ----
+function advance(S){for(let g=0;g<10&&S.win==null;g++){const ps=S.p.filter(P=>!P.dead);
+  if(S.ph==='atk'&&ps.every(P=>P.done)){S.ph='rsp';S.p.forEach(P=>{P.done=P.dead});fxp(S,'phase',-1,'rsp');S.seq++}
+  else if(S.ph==='rsp'&&ps.every(P=>P.done)){settle(S)}
+  else break}}
+// 시간 초과: 아직 안 끝낸 사람을 전부 끝낸 것으로 보고 다음 단계로 (상점이면 전원 나가기)
+function forceNext(S){if(!S||S.win!=null)return false;
+ if(S.ph==='atk'||S.ph==='rsp'){for(const P of S.p)if(!P.dead){if(P.pd>0)P.pd=0;P.done=true}advance(S);S.seq++;return true}
+ if(S.ph==='shop'){for(let k=0;k<S.p.length&&S.shopPh;k++)if(S.p[k].so)shopDone(S,k);return true}
+ return false}
+// ---- 정산 ----
+function runOps(S,x,a,t){const prev=ACT;ACT=a;try{for(const o of x.ops){if(S.win!=null)break;const T=ent(S,t);if(!T||T.dead)break;if(o[0]==='h')hit(S,a,t,o[1],o[2],o[3],!!o[4]);else if(o[0]==='s')st(S,t,o[1],o[2])}}finally{ACT=prev}}
+function resolveInt(S,x){const A=S.p[x.a],c=K[x.code];if(!A||!c)return;const pa=ACT,pc=CUR;ACT=x.a;CUR=x;A.curU=x.u;let fizzle=false;
+ try{fxp(S,'res',x.t,x.code,x.a);
+  const T=x.aoe?null:ent(S,x.t);
+  fizzle=!x.aoe&&(!T||T.dead||(x.t>=0&&T.hp<=0));
+  if(!fizzle){c.f(S,x.a,A,T,x.cost,x.t);
+   if(!x.aoe){if(x.t>=0&&relic(S.p[x.t],'brand')){const Q=S.p[x.t];Q.brandN=Q.brandN||{};Q.brandN[x.a]=1}
+    if(relic(A,'fang')&&x.t>=0&&!S.p[x.t].dead&&S.p[x.t].hp>0)st(S,x.t,'poi',2)}
+   else for(const k of others(S,x.a)){const Q=S.p[k];if(relic(Q,'brand')){Q.brandN=Q.brandN||{};Q.brandN[x.a]=1}}}
+ }finally{ACT=pa;CUR=pc;A.curU=null}
+ if(c.t==='a'&&!fizzle){A.atk++;if(A.atk===3&&relic(A,'drum'))st(S,x.a,'str',1)}
+ (c.x?A.ex:A.ds).push(x.u);if(c.x&&relic(A,'ash'))blk(S,x.a,2)}
+function settle(S){S.ph='settle';fxp(S,'settle',-1);S.seq++;
+ const mi=S.it.filter(x=>x.a===MT);
+ for(const x of mi){if(S.win!=null||!monUp(S))break;const T=S.p[x.t];if(!T||T.dead)continue;fxp(S,'res',x.t,'@'+x.lab,MT);runOps(S,x,MT,x.t)}
+ for(const k of S.ord){const mine=S.it.filter(x=>x.a===k);for(const x of mine){if(S.win!=null)break;resolveInt(S,x)}}
+ // 독 오라: 이번 라운드 내가 자리를 잡은 상대 1명에게 독
+ for(const k of S.ord){const P=S.p[k];if(P.dead||!(P.ven>0))continue;const x=S.it.find(y=>y.a===k&&y.t>=0&&!y.aoe&&!S.p[y.t].dead&&S.p[y.t].hp>0);if(x){const pa=ACT;ACT=k;st(S,x.t,'poi',P.ven);ACT=pa}}
+ // 독안개 (방어도 무시, 전원)
+ if(S.round>=SD_ROUND){const d=fogDmg(S.round);for(const k of S.ord){const P=S.p[k];if(P.dead)continue;P.hp-=d;fxp(S,'fog',k,d);stat(S,k,'tk',d)}}
+ S.ph='end0';reap(S);S.it=[];
+ if(S.win!=null){S.ph='end';S.seq++;return}
+ // 라운드 끝 정리: 방어도·에너지·가시·예고 삭제, 남은 손패 처리
+ for(const k of S.ord){const P=S.p[k];if(P.dead)continue;const keep=[];
+  for(const u of P.hd){const c=K[P.cards[u]];if(c.ret){keep.push(u);P.gw[u]=Math.min(c.ret.max+(relic(P,'box')?1:0),(P.gw[u]||0)+1)}else if(c.eth){P.ex.push(u);fxp(S,'eth',k,P.cards[u]);if(relic(P,'ash'))P.nb+=2}else{P.ds.push(u);delete P.gw[u]}}
+  P.hd=keep;P.blk=0;P.en=0;P.foc=0;P.atk=0;P.pd=0;P.thorns=relic(P,'spike')?2:0;P.done=false;if(P.vul>0)P.vul--;if(P.weak>0)P.weak--;
+  P.brand=P.brandN||{};P.brandN={}}
+ S.seq++;
+ if(S.round%2===0)openShop(S);else{S.round++;roundStart(S)}}
+// ---- 상점: 짝수 라운드 끝. 4의 배수 라운드=정식, 그 외=미니 ----
+const CARDPRICE=30,RELICPRICE=80,RMPRICE=30;
 const price=(P,v)=>relic(P,'scale')?Math.round(v*.75):v;
-const rmPrice=P=>price(P,30+15*P.rmN);
-const rerollPrice=P=>price(P,10+10*((P.shop&&P.shop.rr)||0));
-// 상점 카드: 영웅 카드 3장 + 공용 카드 2장
-function shopCards(P){const pick=(f,n)=>{const pool=Object.values(K).filter(c=>inPool(c)&&f(c)).map(c=>c.code);const out=[];while(out.length<n&&pool.length)out.push(pool.splice(rnd(pool.length),1)[0]);return out};return [...pick(c=>c.h===P.hero,3),...pick(c=>c.h==='N',2)]}
-// 공용 유물 + 내 직업 전용 유물
+const rmPrice=P=>price(P,RMPRICE);
+const rerollPrice=P=>0;
+function shopCards(P,mini){const pick=(f,n)=>{const pool=Object.values(K).filter(c=>c.r>0&&f(c)&&(!DUO||!DUO_OFF.includes(c.code))).map(c=>c.code);const out=[];while(out.length<n&&pool.length)out.push(pool.splice(rnd(pool.length),1)[0]);return out};return mini?[...pick(c=>c.h===P.hero,1),...pick(c=>c.h==='N',1)]:[...pick(c=>c.h===P.hero,2),...pick(c=>c.h==='N',1)]}
 function relicPool(P){return Object.keys(RELIC).filter(k=>!P.rl.includes(k)&&(!RELIC[k].cls||RELIC[k].cls===P.hero))}
-function gotRelic(S,i,r){const P=S.p[i];P.rl.push(r);if(r==='belt')P.fort=(P.fort||0)+1;if(r==='reso')P.amp=(P.amp||0)+1;if(r==='pact'){P.mh=Math.max(1,P.mh-20);P.hp=Math.min(P.hp,P.mh)}fxp(S,'relic',i,r)}
-function shopRelics(P){const rs=relicPool(P);const out=[];while(out.length<2&&rs.length){out.push(rs.splice(rnd(rs.length),1)[0])}return out}
-function mkShop(S,P){const c=shopCards(P),l=shopRelics(P);return{c,b:c.map(()=>0),l,lb:l.map(()=>0),rm:0,rr:0}}
-function startT(S,i){const P=S.p[i];P.hb=[];P.blk=0;P.thorns=relic(P,'spike')?2:0;P.atk=0;P.flag=0;fxp(S,'turn',i);
- if(P.poi>0){P.hp-=P.poi;fxp(S,'poi',i,P.poi);stat(S,i,'tk',P.poi);if(P.poiBy!=null&&P.poiBy!==i){stat(S,P.poiBy,'d',P.poi);P.lastBy=P.poiBy}P.poi--;kos(S);if(P.dead||S.win!=null)return}
- if(S.round>=SD_ROUND){fxp(S,'st',i,'sd',1);lose(S,i,(S.round-SD_ROUND+1)*3);if(P.dead||S.win!=null)return}
- if(P.ven>0){const os=others(S,i);const t=os.includes(P.tg)?P.tg:os[rnd(os.length)];if(t!=null){const pa=ACT;ACT=i;st(S,t,'poi',P.ven);ACT=pa}}
- if(P.ward>0)blk(S,i,P.ward);if(P.amp>0)chg(S,i,P.amp);if(P.leak>0&&P.chg>0){P.chg=Math.max(0,P.chg-P.leak);fxp(S,'st',i,'leak',-P.leak)}if(P.nb>0){blk(S,i,P.nb+(relic(P,'hide')?2:0));P.nb=0}
- P.en=Math.max(0,3+P.enMod+(relic(P,'crystal')?1:0)+(relic(P,'pact')?1:0));P.enMod=0;
- if(relic(P,'pact')){lose(S,i,3);if(P.dead||S.win!=null)return}
- draw(S,i,relic(P,'crystal')?4:5)}
-// 상점 열고 닫기
-function openShop(S,j){S.shopPh=true;S.shopR=S.round;S.shopNext=j;fxp(S,'shop',-1);
- for(const k of others(S,-1)){const P=S.p[k];P.shop=mkShop(S,P);P.so=true;if(P.ai){let g=0;while(P.so&&g++<20){const a=aiShop(S,k)||{t:'d'};if(a.t==='d'||!shopAct(S,k,a.t,a.u)){P.so=false;P.shop=null}}}}
+function gotRelic(S,i,r){const P=S.p[i];P.rl.push(r);if(r==='belt')P.fort=(P.fort||0)+1;if(r==='reso')P.amp=(P.amp||0)+1;if(r==='pact'){P.mh=Math.max(1,P.mh-20);P.hp=Math.min(P.hp,P.mh)}if(r==='spike')P.thorns=Math.max(P.thorns||0,2);fxp(S,'relic',i,r)}
+function shopRelics(P,n){const rs=relicPool(P);const out=[];while(out.length<n&&rs.length){out.push(rs.splice(rnd(rs.length),1)[0])}return out}
+function mkShop(S,P,mini){const c=shopCards(P,mini),l=mini?[]:shopRelics(P,1);return{c,b:c.map(()=>0),l,lb:l.map(()=>0),rm:0,rr:0,mini:mini?1:0,nb:0}}
+function openShop(S){const mini=S.round%4!==0;S.ph='shop';S.shopPh=true;S.shopR=S.round;S.shopNext=0;S.shopMini=mini?1:0;fxp(S,'shop',-1,S.shopMini);
+ for(const k of others(S,-1)){const P=S.p[k];P.shop=mkShop(S,P,mini);P.so=true;if(P.ai){let g=0;while(P.so&&g++<20){const a=aiShop(S,k)||{t:'d'};if(a.t==='d'||!shopAct(S,k,a.t,a.u)){P.so=false;P.shop=null}}}}
  if(!S.p.some(P=>P.so))closeShop(S)}
-function closeShop(S){S.shopPh=false;S.round++;roundStart(S);if(S.win!=null)return;const j=S.shopNext;S.turn=j;if(!S.p[j].dead){startT(S,j);if(!S.p[j].dead)return}nextTurn(S)}
+function closeShop(S){S.shopPh=false;S.round++;roundStart(S)}
 function shopDone(S,i){const P=S.p[i];if(!P.so)return false;P.so=false;P.shop=null;if(S.shopPh&&!S.p.some(Q=>Q.so&&!Q.dead))closeShop(S);S.seq++;return true}
-function nextTurn(S){const n=S.p.length,pos=k=>(k-S.first+n)%n;for(let g=0;g<n*3&&S.win==null;g++){const prev=S.turn,j=(prev+1)%n;if(pos(j)<=pos(prev)){if(S.round%SHOPEVERY===0&&S.shopR!==S.round){openShop(S,j);return}S.round++;roundStart(S);if(S.win!=null)return}S.turn=j;if(S.p[j].dead)continue;startT(S,j);if(!S.p[j].dead)return}}
-function canPlay(P,c,S,i,u){if(c.c==null)return false;if(c.code==='fn'&&!P.atk)return false;if(c.code==='rf'&&S&&!S.it.some(y=>y.t===i))return false;if(c.c==='X'?P.en<=0:P.en<costOf(P,c,u))return false;if(P.pd>0)return false;if(S&&needT(c)&&!targetsFor(S,i,c).length)return false;return true}
-function play(S,i,u,t){if(S.win!=null||S.turn!==i||S.shopPh)return false;const P=S.p[i];if(P.dead||P.so)return false;const hi=P.hd.indexOf(u);if(hi<0)return false;const code=P.cards[u],c=K[code];if(!c)return false;
- const nt=needT(c);if(nt){const os=targetsFor(S,i,c);if(!os.includes(t))t=os.includes(P.tg)?P.tg:os[0];if(t==null)return false}
- const cost=c.c==='X'?P.en:costOf(P,c,u);if(!canPlay(P,c,S,i,u))return false;P.en-=cost;P.hd.splice(hi,1);if(nt&&t!==MT)P.tg=t;P.curU=u;
- fxp(S,'card',i,code,nt?t:-1);const pa=ACT;ACT=i;
- try{
- if(c.t==='a'&&!c.aoe&&t!==MT&&!(relic(P,'flag')&&!P.flag)){REC={t,ops:[]};try{c.f(S,i,P,ent(S,t),cost,t)}finally{const ops=REC.ops;REC=null;if(ops.length){if(relic(P,'shadow'))ops.push(['h',4,1,0]);const half=lockedBy(S,t,i)>=0?1:0;const x={a:i,t,code,ops};if(half)x.half=1;if(relic(P,'shadow'))x.delay=1;addInt(S,x);fxp(S,'int',t,code,i)}}}
- else{if(c.t==='a'&&!c.aoe&&t!==MT)P.flag=1;c.f(S,i,P,t==null?null:ent(S,t),cost,t)}
- }finally{ACT=pa}
- P.curU=null;delete P.gw[u];if(P.pd>0&&!P.hd.length)P.pd=0;stat(S,i,'c',1);if(S.st&&S.st[i]){const tp=S.st[i].top=S.st[i].top||{};tp[code]=(tp[code]||0)+1}if(c.t==='a'){P.atk++;if(P.atk===3&&relic(P,'drum'))st(S,i,'str',1)}(c.t==='p'||c.x?P.ex:P.ds).push(u);if(c.x&&c.t!=='p'&&relic(P,'ash'))blk(S,i,3);if(c.t==='a'&&!c.aoe&&P.brand&&t!=null)delete P.brand[t];
- kos(S);if(S.win==null&&P.dead)nextTurn(S);S.seq++;return true}
-function endT(S,i){if(S.win!=null||S.turn!==i||S.shopPh)return false;const P=S.p[i];if(P.pd>0&&!P.hd.length)P.pd=0;if(P.so||P.pd>0)return false;resolveOn(S,i);P.foc=0;if(S.win!=null){S.seq++;return true}
- if(!P.dead){const keep=[];for(const u of P.hd){const c=K[P.cards[u]];if(c.ret){keep.push(u);P.gw[u]=Math.min(c.ret.max+(relic(P,'box')?1:0),(P.gw[u]||0)+1)}else if(c.eth){P.ex.push(u);fxp(S,'eth',i,P.cards[u]);if(relic(P,'ash'))blk(S,i,3)}else{P.ds.push(u);delete P.gw[u]}}P.hd=keep;if(P.vul>0)P.vul--;if(P.weak>0)P.weak--}nextTurn(S);S.seq++;return true}
-// 물약 (몬스터를 잡으면 받음, 최대 3개, 내 턴에 공짜로 사용)
-const ITEM={
- hp:{n:'회복 물약',ic:'drop',d:'체력 10 회복',f:(S,i)=>heal(S,i,10)},
- blk:{n:'방패 물약',ic:'shield',d:'방어도 10',f:(S,i)=>blk(S,i,10)},
- en:{n:'에너지 물약',ic:'bolt',d:'에너지 +2',f:(S,i,P)=>{P.en+=2;fxp(S,'st',i,'en',2)}},
- dr:{n:'지혜 물약',ic:'cards',d:'카드 3장 뽑기',f:(S,i)=>draw(S,i,3)},
- poi:{n:'독병',ic:'flask',d:'대상에게 독 5',tg:1,f:(S,i,P,t)=>st(S,t,'poi',5)},
- wk:{n:'저주 가루',ic:'skull',d:'대상에게 약화 2, 취약 1',tg:1,f:(S,i,P,t)=>{st(S,t,'weak',2);st(S,t,'vul',1)}},
- cl:{n:'정화수',ic:'star',d:'내 독·약화·취약 모두 제거',f:(S,i,P)=>{P.poi=0;P.weak=0;P.vul=0;fxp(S,'st',i,'cl',1)}},
- fire:{n:'화염병',ic:'flame',d:'대상에게 바로 피해 12 (예고 없이 즉시)',tg:1,f:(S,i,P,t)=>hit(S,i,t,12)},
- gold:{n:'황금 상자',ic:'sun',d:'돈 25',f:(S,i)=>{gain(S,i,25);fxp(S,'gold',i,25)}}};
+function canPlay(P,c,S,i,u){if(c.c==null)return false;if(c.code==='rf'&&S&&!underAtk(S,i))return false;if(c.c==='X'?P.en<=0:P.en<costOf(P,c,u))return false;if(P.pd>0)return false;
+ if(S){if(P.done||(S.ph!=='atk'&&S.ph!=='rsp'))return false;if(isAtk(c)&&S.ph!=='atk')return false;if(needT(c)&&!targetsFor(S,i,c).length)return false;if(c.two&&targetsFor(S,i,c).length<2)return false}return true}
+function play(S,i,u,t,t2){if(S.win!=null||(S.ph!=='atk'&&S.ph!=='rsp'))return false;const P=S.p[i];if(!P||P.dead||P.done||P.so)return false;const hi=P.hd.indexOf(u);if(hi<0)return false;const code=P.cards[u],c=K[code];if(!c)return false;
+ if(!canPlay(P,c,S,i,u))return false;const cost=c.c==='X'?P.en:costOf(P,c,u);const atk=isAtk(c);
+ const nt=needT(c);let ts=[];
+ if(nt){const os=targetsFor(S,i,c);
+  if(!os.includes(t)){t=os.includes(P.tg)&&seatFree(S,i,P.tg)?P.tg:os.find(k=>seatFree(S,i,k));if(t==null)return false}
+  if(!seatFree(S,i,t))return false;ts=[t];
+  if(c.two){if(!os.includes(t2)||t2===t||!seatFree(S,i,t2)){t2=os.find(k=>k!==t&&seatFree(S,i,k)&&(k!==MT||true));if(t2==null)return false}ts.push(t2)}}
+ // 자리: 만석이면 순번이 가장 늦은 공격자를 밀어냄 (그 공격은 카드·에너지 환불)
+ for(const tt of ts){if(tt===MT)continue;const h=holdersOf(S,tt);if(!h.includes(i)&&h.length>=2){const w=worstOf(S,h);for(const y of S.it.filter(y=>y.a===w&&(y.t===tt||y.t2===tt)))cancelInt(S,y,true);fxp(S,'bump',tt,w,i)}}
+ P.en-=cost;P.hd.splice(hi,1);if(nt&&t!==MT)P.tg=t;
+ fxp(S,'card',i,code,nt?t:-1);
+ if(atk){const x={a:i,t:c.aoe?-1:t,code,u,cost,n:S.nq++,b:P.blk,pre:(!c.aoe&&S.it.some(y=>y.a===i&&y.t===t))?1:0,gw:P.gw[u]||0};if(c.aoe)x.aoe=1;if(c.two)x.t2=t2;delete P.gw[u];S.it.push(x);fxp(S,'int',c.aoe?-1:t,code,i);
+  // 경보 종: 공격자 1명당 1회 즉시 방어도 2
+  for(const tt of c.aoe?others(S,i):[t]){if(tt<0)continue;const Q=S.p[tt];if(relic(Q,'bell')&&!(Q.bellBy=Q.bellBy||{})[i]){Q.bellBy[i]=1;Q.blk+=2;fxp(S,'blk',tt,2)}}}
+ else{const pa=ACT;ACT=i;P.curU=u;try{c.f(S,i,P,null,cost,null)}finally{ACT=pa;P.curU=null}delete P.gw[u];(c.t==='p'||c.x?P.ex:P.ds).push(u);if(c.x&&c.t!=='p'&&relic(P,'ash'))blk(S,i,2)}
+ if(P.pd>0&&!P.hd.length)P.pd=0;stat(S,i,'c',1);if(S.st&&S.st[i]){const tp=S.st[i].top=S.st[i].top||{};tp[code]=(tp[code]||0)+1}
+ kos(S);S.seq++;return true}
+// 내가 건 예고 거두기 (공격 단계 중, 카드·에너지 환불)
+function unplay(S,i,u){if(S.win!=null||S.ph!=='atk')return false;const P=S.p[i];if(!P||P.dead||P.done)return false;const x=S.it.find(y=>y.a===i&&y.u===u);if(!x)return false;cancelInt(S,x,false);S.seq++;return true}
+function doneAct(S,i,a){const P=S.p[i];if(a.un){if(!P.done||P.dead)return false;P.done=false;S.seq++;return true}
+ if(P.done)return false;if(P.pd>0&&!P.hd.length)P.pd=0;if(P.pd>0)return false;P.done=true;S.seq++;advance(S);return true}
+function endT(S,i){return doneAct(S,i,{})} // (옛 이름) = 이번 단계 끝
 // 유물: 등급 없음. 빌드 태그로 연계
 const RELIC={
- flag:{n:'선제의 깃발',b:'기습',d:'매 턴 첫 공격 카드는 예고 없이 바로 터짐'},
- shadow:{n:'긴 그림자',b:'기습',d:'내 예고 공격은 한 턴 늦게 터지지만 피해 +4'},
  mirror:{n:'거울 방패',b:'반격',d:'방어도로 막은 피해의 절반을 공격한 쪽에 되돌림'},
- bell:{n:'경보 종',b:'반격',d:'나한테 예고 공격이 걸릴 때마다 대비 3'},
+ bell:{n:'경보 종',b:'반격',d:'나에게 공격이 걸릴 때, 공격자 1명당 한 번 방어도 +2 (바로)'},
  spike:{n:'가시 갑옷',b:'반격',d:'항상 가시 2 (나를 때리는 타격마다 2 피해)'},
  fang:{n:'독사의 송곳니',b:'독',cls:'R',d:'내 공격이 터질 때 대상에게 독 2'},
  root:{n:'썩은 뿌리',b:'독',cls:'R',d:'내가 거는 독마다 +1'},
  hunt:{n:'사냥꾼 휘장',b:'사냥',d:'몬스터에게 주는 피해 타격마다 +3'},
  trophy:{n:'박제 트로피',b:'사냥',d:'몬스터를 잡을 때마다 최대 체력 +5'},
- bait:{n:'미끼',b:'사냥',d:'몬스터가 내가 지정한 대상을 노림'},
  purse:{n:'금화 주머니',b:'돈',d:'라운드마다 돈 +6'},
  scale:{n:'상인의 저울',b:'돈',d:'상점 가격 −25%'},
  greed:{n:'탐욕의 반지',b:'돈',d:'들어오는 돈 1.5배. 받는 피해 타격마다 +1'},
- crown:{n:'왕관',b:'현상금',d:'현상금이 붙어 있으면 라운드마다 체력 4 회복'},
- hunter:{n:'현상금 사냥꾼',b:'현상금',d:'현상금 대상에게 주는 피해 타격마다 +2'},
- hide:{n:'두꺼운 가죽',b:'방어',d:'대비로 얻는 방어도 +2'},
+ hide:{n:'두꺼운 가죽',b:'방어',d:'대비로 얻는 방어도 +1'},
  box:{n:'보존 상자',b:'보존',d:'보존 카드가 한 번 더 성장할 수 있음 (상한 +1)'},
- ash:{n:'소멸의 재',b:'소멸',d:'내 카드가 소멸될 때마다 방어도 3'},
- eye:{n:'예언의 눈',b:'방어',d:'받는 피해 타격마다 −2'},
- brand:{n:'복수의 낙인',b:'반격',d:'나에게 예고 공격을 건 사람에게, 내 다음 공격 타격마다 +4'},
- pact:{n:'피의 계약',b:'위험',d:'얻을 때 최대 체력 −20. 내 턴 시작마다 체력 −3, 에너지 +1'},
- dice:{n:'혼돈의 주사위',b:'변수',d:'라운드마다 무작위: 돈 +15 / 물약 / 체력 +8 / 체력 −6 / 대비 8'},
- doll:{n:'저주받은 인형',b:'변수',d:'라운드마다 나한테 걸린 예고 공격 1개가 무작위 다른 사람에게 넘어감'},
+ ash:{n:'소멸의 재',b:'소멸',d:'내 카드가 소멸될 때마다 방어도 2'},
+ eye:{n:'예언의 눈',b:'방어',d:'받는 피해 타격마다 −1'},
+ brand:{n:'복수의 낙인',b:'반격',d:'지난 라운드 나에게 공격을 건 사람에게, 내가 거는 공격 피해 +2'},
+ pact:{n:'피의 계약',b:'위험',d:'얻을 때 최대 체력 −20. 라운드 시작마다 체력 −3, 에너지 +1'},
+ dice:{n:'혼돈의 주사위',b:'변수',d:'라운드마다 무작위: 돈 +15 / 돈 +10 / 체력 +8 / 체력 −6 / 대비 8'},
  blood:{n:'피의 맹세',b:'광폭',cls:'W',d:'체력이 절반 이하면 공격 타격마다 +2'},
  belt:{n:'강철 허리띠',b:'방어',cls:'W',d:'얻을 때 견고 +1'},
- drum:{n:'전장의 북',b:'투지',cls:'W',d:'한 턴에 공격 카드 3장째를 쓰면 투지 +1'},
+ drum:{n:'전장의 북',b:'투지',cls:'W',d:'한 라운드에 공격 카드 3장째가 터지면 투지 +1'},
  mcry:{n:'마력 결정',b:'충전',cls:'M',d:'충전 최대치 10 → 15'},
- back:{n:'역류 고리',b:'방출',cls:'M',d:'충전을 써서 없앨 때마다, 쓴 충전 ×2만큼 방어도'},
+ back:{n:'역류 고리',b:'방출',cls:'M',d:'충전을 써서 없앨 때마다, 쓴 충전 ×1만큼 방어도'},
  reso:{n:'공명석',b:'충전',cls:'M',d:'얻을 때 마력 오라 +1'},
  hone:{n:'숫돌',b:'연타',cls:'R',d:'급소 찌르기 효과 +2'}};
-function useItem(S,i,k,t){const P=S.p[i];if(S.turn!==i||S.shopPh||P.pd>0||P.dead||P.so||S.win!=null)return false;const id=P.it[k];const it=ITEM[id];if(!it)return false;
- if(it.tg){const os=anyTargets(S,i);if(!os.includes(t))t=os.includes(P.tg)?P.tg:os[0];if(t==null)return false}
- P.it.splice(k,1);fxp(S,'item',i,id,it.tg?t:-1);const pa=ACT;ACT=i;try{it.f(S,i,P,t)}finally{ACT=pa}kos(S);if(S.win==null&&P.dead)nextTurn(S);S.seq++;return true}
-function shopAct(S,i,t,u){const P=S.p[i],sh=P.shop;if(!P||!P.so||!sh)return false;
- if(t==='b'){const code=sh.c[u];const pr=price(P,CARDPRICE);if(!code||sh.b[u]||P.g<pr)return false;P.g-=pr;sh.b[u]=1;P.cards.push(code);P.ds.push(P.cards.length-1);fxp(S,'buy',i,code);S.seq++;return true}
- if(t==='l'){const r=sh.l[u];const pr=price(P,RELICPRICE);if(!r||sh.lb[u]||P.g<pr)return false;P.g-=pr;sh.lb[u]=1;gotRelic(S,i,r);S.seq++;return true}
- if(t==='r'){const pr=rmPrice(P);const live=[...P.dr,...P.ds];if(sh.rm||P.g<pr||live.length<=6||!live.includes(u))return false;P.g-=pr;P.rmN++;sh.rm=1;P.dr=P.dr.filter(x=>x!==u);P.ds=P.ds.filter(x=>x!==u);fxp(S,'rm',i,P.cards[u]);S.seq++;return true}
- if(t==='x'){const pr=rerollPrice(P);if(P.g<pr)return false;P.g-=pr;sh.rr++;sh.c=shopCards(P);sh.b=sh.c.map(()=>0);S.seq++;return true}
+function useItem(){return false} // 물약 폐기
+function shopAct(S,i,t,u){const P=S.p[i],sh=P.shop;if(!P||!P.so||!sh)return false;const mini=!!sh.mini;
+ if(t==='b'){const code=sh.c[u];const pr=price(P,CARDPRICE);if(!code||sh.b[u]||P.g<pr)return false;if(mini&&(sh.rm||sh.nb>=2))return false;P.g-=pr;sh.b[u]=1;sh.nb=(sh.nb||0)+1;P.cards.push(code);P.ds.push(P.cards.length-1);fxp(S,'buy',i,code);S.seq++;return true}
+ if(t==='l'){const r=sh.l[u];const pr=price(P,RELICPRICE);if(mini||!r||sh.lb[u]||P.g<pr)return false;P.g-=pr;sh.lb[u]=1;gotRelic(S,i,r);S.seq++;return true}
+ if(t==='r'){const pr=rmPrice(P);const live=[...P.dr,...P.ds];if(sh.rm||P.g<pr||live.length<=6||!live.includes(u))return false;if(mini&&sh.nb)return false;P.g-=pr;P.rmN++;sh.rm=1;P.dr=P.dr.filter(x=>x!==u);P.ds=P.ds.filter(x=>x!==u);fxp(S,'rm',i,P.cards[u]);S.seq++;return true}
  return false}
 function takeRw(S,i,k){const P=S.p[i];if(!P||!P.rw)return false;const code=P.rw[k];P.rw=null;if(code&&K[code]){P.cards.push(code);P.ds.push(P.cards.length-1);fxp(S,'buy',i,code)}S.seq++;return true}
+// 온라인·AI 공통 입구. 액션: p 카드(u,tg,tg2) / e 이번 단계 끝(un:1이면 끝 취소) / c 내가 건 예고 거두기(u) / q 버릴 카드(u) / k 보상 고르기(u) / 상점: b l r d
 function applyAct(S,i,a){if(!S||S.win!=null)return false;const P=S.p[i];if(!P||P.dead)return false;const t=a.t;
  if(t==='k')return takeRw(S,i,a.u);
- if(t==='q'){if(S.turn!==i||!(P.pd>0))return false;const hi=P.hd.indexOf(a.u);if(hi<0)return false;P.hd.splice(hi,1);delete P.gw[a.u];P.ds.push(a.u);P.pd--;if(!P.hd.length)P.pd=0;fxp(S,'disc',i,P.cards[a.u]);S.seq++;return true}
- if(S.shopPh){if(!P.so)return false;if(t==='d')return shopDone(S,i);if(t==='b'||t==='l'||t==='r'||t==='x')return shopAct(S,i,t,a.u);return false}
- if(S.turn!==i)return false;
- if(t==='p')return play(S,i,a.u,a.tg);if(t==='e')return endT(S,i);if(t==='i')return useItem(S,i,a.u,a.tg);
+ if(S.ph==='shop'){if(!P.so)return false;if(t==='d')return shopDone(S,i);if(t==='b'||t==='l'||t==='r')return shopAct(S,i,t,a.u);return false}
+ if(S.ph!=='atk'&&S.ph!=='rsp')return false;
+ if(t==='q'){if(P.done||!(P.pd>0))return false;const hi=P.hd.indexOf(a.u);if(hi<0)return false;P.hd.splice(hi,1);delete P.gw[a.u];P.ds.push(a.u);P.pd--;if(!P.hd.length)P.pd=0;fxp(S,'disc',i,P.cards[a.u]);S.seq++;return true}
+ if(t==='p')return play(S,i,a.u,a.tg,a.tg2);if(t==='e')return doneAct(S,i,a);if(t==='c')return unplay(S,i,a.u);
  return false}
 
 /* ---------- AI ---------- */
+let MONJOIN=7; // 내 공격 + 이미 걸린 공격으로 몬스터를 잡을 수 있어 보일 때 몬스터 쪽으로 쏠리는 정도 (튜닝값)
 function blkOf(c,P){const m=/방어도 (\d+)/.exec(c.d);return m?(+m[1]+(P.fort||0)):(c.bv?c.bv+(P.fort||0):0)}
-function avgHit(P,T,c,x){const code=c.code;const hits=code==='rd'||code==='cl'?3:code==='ww'?x:code==='fn'?P.atk:1;const base=code==='bd'?P.blk:(c.dm||0);return calc(P,T,base,c.sm||1)*hits}
-function aiShop(S,i){const P=S.p[i],sh=P.shop;if(!sh)return null;
- const rk=sh.l.findIndex((r,k)=>!sh.lb[k]);if(rk>=0&&P.g>=price(P,RELICPRICE))return {t:'l',u:rk};
- const ck=sh.c.findIndex((c,k)=>!sh.b[k]&&K[c].r>=1);if(ck>=0&&P.g>=price(P,CARDPRICE)+15)return {t:'b',u:ck};
- if(!sh.rm&&P.g>=rmPrice(P)+20){const live=[...P.dr,...P.ds];const st0=live.find(u=>P.cards[u]==='st'||P.cards[u]==='wd');if(st0!=null&&live.length>8)return {t:'r',u:st0}}
+function estCard(S,i,c,t,cost){const P=S.p[i];return estInt(S,{a:i,t,code:c.code,cost,b:P.blk,pre:S.it.some(y=>y.a===i&&y.t===t)?1:0,n:1e9},t)}
+function aiShop(S,i){const P=S.p[i],sh=P.shop;if(!sh)return null;const mini=!!sh.mini;
+ const rk=sh.l.findIndex((r,k)=>!sh.lb[k]);if(!mini&&rk>=0&&P.g>=price(P,RELICPRICE))return {t:'l',u:rk};
+ const ck=sh.c.findIndex((c,k)=>!sh.b[k]&&K[c].r>=1);if(ck>=0&&P.g>=price(P,CARDPRICE)+(mini?0:10)&&!(mini&&(sh.rm||sh.nb>=2)))return {t:'b',u:ck};
+ if(!sh.rm&&!(mini&&sh.nb)&&P.g>=rmPrice(P)+20){const live=[...P.dr,...P.ds];const st0=live.find(u=>P.cards[u]==='st'||P.cards[u]==='wd');if(st0!=null&&live.length>8)return {t:'r',u:st0}}
  return {t:'d'}}
-function aiPick(S){const i=S.turn,P=S.p[i];
- if(P.pd>0){const sc=u=>{const c=K[P.cards[u]];return c.c==null?-99:c.t==='a'?1:c.code==='df'?0:2};const u=P.hd.slice().sort((a,b)=>sc(a)-sc(b))[0];return {t:'q',u}}
+// 내가 이번 단계에 낼 수 있는 공격의 대략 합계 (대상 t 기준, 에너지 한도 안에서 효율순)
+function atkPot(S,i,t){const P=S.p[i];let en=P.en;const xs=[];for(const u of P.hd){const c=K[P.cards[u]];if(!c||!isAtk(c)||c.aoe||c.o||c.c==null)continue;const cost=c.c==='X'?Math.max(1,en):costOf(P,c,u);xs.push({d:estCard(S,i,c,t,cost),cost:Math.max(cost,.5)})}
+ xs.sort((a,b)=>b.d/b.cost-a.d/a.cost);let s=0;for(const x of xs){if(x.cost<=en){s+=x.d;en-=x.cost}}return s}
+// i번 플레이어가 지금 단계(공격/대응)에서 할 행동 하나. 할 게 없으면 {t:'e'}(단계 끝)
+function aiPick(S,i){if(i==null){i=S.p.findIndex(P=>P.ai&&!P.dead&&!P.done);if(i<0)return {t:'e'}}const P=S.p[i];const rsp=S.ph==='rsp';
+ if(P.pd>0){const sc=u=>{const c=K[P.cards[u]];return c.c==null?-99:isAtk(c)?1:c.code==='df'?0:2};const u=P.hd.slice().sort((a,b)=>sc(a)-sc(b))[0];return {t:'q',u}}
  const need=Math.max(0,incoming(S,i)-P.blk);
- for(let k=0;k<P.it.length;k++){const id=P.it[k];
-  if(id==='hp'&&P.mh-P.hp>=15)return {t:'i',u:k};if(id==='blk'&&need>=8)return {t:'i',u:k};if(id==='en'&&P.hd.some(u=>K[P.cards[u]].c>=1))return {t:'i',u:k};
-  if(id==='dr'||id==='gold')return {t:'i',u:k};if(id==='cl'&&P.poi+P.weak*3+P.vul*3>=6)return {t:'i',u:k};
-  if(id==='fire'){const os=anyTargets(S,i);if(os.length)return {t:'i',u:k,tg:os.sort((a,b)=>(ent(S,a).hp+ent(S,a).blk)-(ent(S,b).hp+ent(S,b).blk))[0]}}
-  if(id==='poi'||id==='wk'){const os=others(S,i);if(os.length)return {t:'i',u:k,tg:os.sort((a,b)=>S.p[a].hp-S.p[b].hp)[0]}}}
  let best=null,bs=1;
- for(const u of P.hd){const code=P.cards[u],c=K[code];if(!canPlay(P,c,S,i,u))continue;const cost=c.c==='X'?P.en:costOf(P,c,u);let base=Math.random()*1.5+(cost===0?1.5:0);
-  if(c.t==='p'){const s=base+(S.round<=5?12:4);if(s>bs){bs=s;best={t:'p',u}}continue}
-  if(c.t==='a'){for(const t of targetsFor(S,i,c)){const T=ent(S,t);const d=avgHit(P,T,c,cost)*(t!==MT&&lockedBy(S,t,i)>=0?.5:1)+(t===MT&&relic(P,'hunt')?5:0);let s=base+3+d/3+Math.random()*2;
-    if(t===MT){s=base+2+d/4;if(d>=T.hp+T.blk)s+=22}else{if(d>=T.hp+T.blk)s+=50;if(S.bty===t)s+=d/5;s+=(1-T.hp/T.mh)*3}
+ for(const u of P.hd){const code=P.cards[u],c=K[code];if(!c||!canPlay(P,c,S,i,u))continue;const cost=c.c==='X'?P.en:costOf(P,c,u);let base=Math.random()*1.5+(cost===0?1.5:0);
+  if(isAtk(c)){
+   if(c.aoe){const vs=others(S,i).filter(k=>S.p[k].hp>0);let d=0;for(const k of vs)d+=estCard(S,i,c,k,cost);if(code==='wl')d=vs.length*5;const s=base+3+d/3+vs.length*1.5;if(s>bs){bs=s;best={t:'p',u}}continue}
+   if(c.two){const os=others(S,i).filter(k=>S.p[k].poi>=3&&seatFree(S,i,k));if(os.length<1)continue;const src=os.sort((a,b)=>S.p[b].poi-S.p[a].poi)[0];const dst=others(S,i).filter(k=>k!==src&&seatFree(S,i,k)).sort((a,b)=>S.p[a].hp-S.p[b].hp)[0];if(dst==null)continue;const s=base+S.p[src].poi*0.9;if(s>bs){bs=s;best={t:'p',u,tg:src,tg2:dst}}continue}
+   if(code==='pb'){const os=others(S,i).filter(k=>seatFree(S,i,k)&&S.p[k].poi>=6).sort((a,b)=>S.p[b].poi-S.p[a].poi);if(!os.length)continue;const s=base+2+S.p[os[0]].poi*0.8+(S.p[os[0]].poi>=S.p[os[0]].hp?40:0);if(s>bs){bs=s;best={t:'p',u,tg:os[0]}}continue}
+   for(const t of targetsFor(S,i,c)){if(t!==MT&&!seatFree(S,i,t))continue;const T=ent(S,t);const d=estCard(S,i,c,t,cost)+(t===MT&&relic(P,'hunt')?3:0);const pl=plannedOn(S,t);let s;
+    if(t===MT){const left=T.hp+T.blk-pl;s=base+1.2+d/8;if(d>=left)s+=24;else if(atkPot(S,i,t)*(1+.7*(others(S,i).length))+pl>=left)s+=MONJOIN;if(S.it.some(y=>y.a===MT&&y.t===i))s+=1.5}
+    else{s=base+3+d/3+Math.random()*2;if(c.o)s=base+2+(code==='co'?3:(code==='dp'||code==='fg')?4:0)+Math.random()*2;if(d+pl>=T.hp+T.blk)s+=pl?14:30;s+=(1-T.hp/T.mh)*3;if(S.it.some(y=>y.a===t&&(y.t===i||y.aoe)))s+=2;const h=holdersOf(S,t);if(h.length>=2&&!h.includes(i))s-=3}
     if(s>bs){bs=s;best={t:'p',u,tg:t}}}continue}
-  let s=base;const b=blkOf(c,P);
-  if(b)s+=Math.min(b,need)*0.9+Math.max(0,b-need)*0.08+(need>0?2:0);
-  else if(/버리기/.test(c.d))s+=3;else if(/뽑기/.test(c.d))s+=6;else if(code==='fa')s+=P.mh-P.hp>=8?7:0;else if(code==='bl')s+=P.hp>15?5:0;else if(code==='ad')s+=Math.min(P.vul,1)*3+Math.min(P.weak,1)*3+Math.min(P.poi,5)+(need>0?3:0)-2;else s+=4;
+  const b=blkOf(c,P);
+  if(!rsp&&(b||code==='fa'||code==='ad'||code==='ov'||code==='rf'||code==='rp'))continue; // 방어·회복은 대응 단계에
+  let s=base;
+  if(c.t==='p'){s+=(S.round<=5?12:4)}
+  else if(b)s+=Math.min(b,need)*0.9+Math.max(0,b-need)*0.08+(need>0?2:0);
+  else if(/버리기/.test(c.d))s+=3;else if(/뽑기/.test(c.d))s+=6;else if(code==='fa')s+=P.mh-P.hp>=8?7:0;else if(code==='ad')s+=Math.min(P.vul,1)*3+Math.min(P.weak,1)*3+Math.min(P.poi,5)+(need>0?3:0)-2;else s+=4;
   if(code==='fo'||code==='am'||code==='md'){s+=(10-(P.chg||0))*0.6}
   if(code==='ov'&&!(P.chg>=3&&need>0))continue;
-  if(code==='fb'||code==='cl'||code==='mt'){if((P.chg||0)<3&&P.en<4)s-=6;else s+=(P.chg||0)*2}
-  if(code==='vs'){const na=P.hd.filter(v=>v!==u&&K[P.cards[v]].t==='a').length;if(!na)continue;s+=na*3}
-  if(c.aoe){s+=others(S,i).length*4;if(s>bs){bs=s;best={t:'p',u}}continue}
-  if(code==='pb'){const os=anyTargets(S,i);const t=os.sort((a,b)=>ent(S,b).poi-ent(S,a).poi)[0];if(t==null||ent(S,t).poi<6)continue;s+=ent(S,t).poi*0.8;if(s>bs){bs=s;best={t:'p',u,tg:t}}continue}
-  if(code==='sp'){const os=anyTargets(S,i);const t=os.sort((a,b)=>ent(S,b).poi-ent(S,a).poi)[0];if(t==null||ent(S,t).poi<4)continue;s+=ent(S,t).poi/3;if(s>bs){bs=s;best={t:'p',u,tg:t}}continue}
-  if(code==='tw'){if(need<10)continue;s+=need*0.5}
-  if(code==='rf'){const xs=S.it.filter(y=>y.t===i);if(!xs.length)continue;s+=Math.max(...xs.map(y=>intDmg(S,y)))*0.8}
-  if(code==='cf'){const os=others(S,i).filter(k=>S.it.some(y=>y.a===k&&y.t===i));if(!os.length)continue;const t=os[0];s+=S.it.filter(y=>y.a===t&&y.t===i).reduce((q,y)=>q+intDmg(S,y),0)*0.5;if(s>bs){bs=s;best={t:'p',u,tg:t}}continue}
-  if(code==='cy'){const os=anyTargets(S,i);const t=os.sort((a,b)=>ent(S,b).poi-ent(S,a).poi)[0];if(t==null||ent(S,t).poi<4)continue;s+=ent(S,t).poi/2;if(s>bs){bs=s;best={t:'p',u,tg:t}}continue}
-  if(c.o){const os=others(S,i);if(!os.length)continue;const t=os.sort((a,b)=>S.p[a].hp-S.p[b].hp)[0];if(s>bs){bs=s;best={t:'p',u,tg:t}}continue}
+  if(code==='rf'){s+=Math.min(2,attackersOn(S,i).length)*2+Math.min(need,3)}
+  if(code==='vs'){const na=P.hd.filter(v=>v!==u&&isAtk(K[P.cards[v]])).length;if(!na||rsp)continue;s+=na*3}
   if(s>bs){bs=s;best={t:'p',u}}}
  return best||{t:'e'}}
+// AI 전원이 지금 단계를 끝낼 때까지 행동시킴 (사람 UI 없이 시뮬·호스트 진행용)
+function aiTick(S){let g=0;const ph0=S.ph,r0=S.round;while(S.win==null&&g++<3000){if(S.ph!==ph0||S.round!==r0||(S.ph!=='atk'&&S.ph!=='rsp'))break;const cand=S.ord.filter(k=>{const P=S.p[k];return P.ai&&!P.dead&&!P.done});if(!cand.length)break;const i=cand[(S.rr=(S.rr||0)+1)%cand.length];const a=aiPick(S,i);if(!applyAct(S,i,a)){if(!applyAct(S,i,{t:'e'})){S.p[i].pd=0;S.p[i].done=true;advance(S)}}}}
 
 /* ---------- draft ---------- */
 const STARTER=['st','st','st','st','df','df','df','df','df'];
@@ -752,10 +793,14 @@ $('#nmI').addEventListener('change',()=>{try{localStorage.setItem('cd-nm',$('#nm
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.hidden=s.id!==id)}
 function curMe(){return mode==='net'?net.seat:viewer}
 function toast(t){$('#toastT').textContent=t;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,2600)}
-let tgtMan=false,tgtTurn=-1;function fixTgt(){const me=curMe(),os=anyTargets(S,me);if(tgtTurn!==S.seq+':'+S.turn&&S.turn!==me){tgtMan=false}if(os.includes(tgt))return;tgtMan=false;const P=S.p[me];const at=atkTargets(S,me).filter(k=>k!==MT);tgt=at.includes(P.tg)?P.tg:(at.sort((a,b)=>(S.p[a].hp+S.p[a].blk)-(S.p[b].hp+S.p[b].blk))[0]??(monUp(S)?MT:-1))}
-
+let GI=null,settling=false,prevIt=null,sel2=null,passWant=null,FXS=1,tgtMan=false;
+function fixTgt(){const me=curMe(),os=anyTargets(S,me);if(os.includes(tgt))return;tgtMan=false;const P=S.p[me];const at=atkTargets(S,me).filter(k=>k!==MT);tgt=at.includes(P.tg)?P.tg:(at.sort((a,b)=>(S.p[a].hp+S.p[a].blk)-(S.p[b].hp+S.p[b].blk))[0]??(monUp(S)?MT:-1))}
+const itsShown=()=>GI||S.it;
+const PHN={start:'시작',atk:'공격 단계',rsp:'대응 단계',settle:'정산',shop:'상점',end:'끝'};
+const inPh=()=>!!S&&(S.ph==='atk'||S.ph==='rsp');
+const busy=()=>settling||!!(S&&S.fx.some(f=>f.id>lastFx&&f.k==='settle'));
 /* ---------- render ---------- */
-const LAB={leak:'마력 누수',foc:'급소',en:'에너지',cl:'정화',bell:'대비',charge:'힘 모으기',fort:'견고',rage:'광폭화',chg:'충전',amp:'마력 오라',str:'투지',vul:'취약',weak:'약화',poi:'독',thorns:'가시',ven:'독 오라',ward:'방벽 오라',enMod:'다음 턴 에너지',wd:'상처',sd:'서든데스'};
+const LAB={leak:'마력 누수',foc:'급소',en:'에너지',cl:'정화',bell:'대비',fort:'견고',rage:'광폭화',chg:'충전',amp:'마력 오라',str:'투지',vul:'취약',weak:'약화',poi:'독',thorns:'가시',ven:'독 오라',ward:'방벽 오라',enMod:'에너지 보정',wd:'상처'};
 function txt(c,P,T,u){let s=c.d;if(c.dm!=null){const a=P?calc(P,T,c.dm,c.sm||1):c.dm;const cl=P?(a>c.dm?'up':a<c.dm?'dn':''):'';s=s.replace('{d}',`<b class="${cl}">${a}</b>`)}
  const g=c.ret&&P&&P.gw&&u!=null?(P.gw[u]||0):0;if(c.bv!=null)s=s.replace('{b}',`<b class="${g?'up':''}">${c.bv+(c.ret&&c.ret.k==='b'?g*c.ret.step:0)}</b>`);return s}
 function kwOf(c){const k=[];if(c.inn)k.push('선천성');if(c.ret)k.push('보존');if(c.eth)k.push('휘발');if(c.x)k.push('소멸');if(c.c==null)k.push('사용 불가');return k}
@@ -765,46 +810,70 @@ function cardInner(code,P,T,u){const c=K[code];const cost=costOf(P,c,u);const g=
 function chips(P){return ['nb','chg','amp','leak','foc','str','fort','rage','vul','weak','poi','thorns','ven','ward','enMod'].filter(k=>P[k]).map(k=>`<span class="chip c-${k}" data-k="${k}">${LAB[k]} ${k==='enMod'&&P[k]>0?'+':''}${P[k]}</span>`).join('')}
 function porHTML(P,act){return `<div class="pw h${P.hero}"><div class="por ${act?'act':''}">${PORT[P.hero]}</div>${P.blk?`<div class="shield">${SHIELD}<b>${P.blk}</b></div>`:''}</div>`}
 function nmHTML(P){const hp=P.dead?0:Math.max(0,P.hp);return `<div class="nm">${esc(P.nm)}${P.ai?'<span class="ai">AI</span>':''}<span class="h${P.hero}">${HERO[P.hero].n}</span></div><div class="hp"><i style="width:${hp/P.mh*100}%"></i><b>${hp} / ${P.mh}</b></div>`}
-function entNm(k){return k===MT?(S.m?S.m.nm:'몬스터'):(S.p[k]?S.p[k].nm:'?')}
+function entNm(k){return k===MT?(S.m?S.m.nm:'몬스터'):k<0?'모두':(S.p[k]?S.p[k].nm:'?')}
 const tipH=(t,b)=>`<h4>${esc(t)}</h4><div>${esc(b)}</div>`;
-function intBadge(k){const xs=S.it.filter(x=>x.t===k);if(!xs.length)return '';const tot=xs.reduce((s,x)=>s+intDmg(S,x),0);const who=xs.map(x=>entNm(x.a)+' · '+(x.code?K[x.code].n:x.lab)+' ('+intDmg(S,x)+')').join(', ');
- return `<span class="intb" data-tip="${esc(tipH('들어올 공격 '+xs.length+'장 · 약 '+tot,who+'. '+(k===curMe()?'내':entNm(k)+'의')+' 턴이 끝날 때 터짐'))}">⚔ ${tot}${xs.length>1?' · '+xs.length+'장':''}</span>`}
-function ecoChips(P,k,hide){const it=P.it.length?`<span class="chip" data-tip="${esc(tipH('물약 '+P.it.length+'개',P.it.map(x=>ITEM[x].n).join(', ')))}">물약 ${P.it.length}</span>`:'';
- return `${hide?'':`<span class="chip gold" data-tip="${esc(tipH('돈 '+P.g,'라운드마다 10, 방어도로 막은 피해, 방어도에 안 막히고 들어간 피해만큼 들어옴. 상점에서 씀'))}">💰 ${P.g}</span>`}${S.bty===k?`<span class="chip bty" data-tip="${esc(tipH('현상금','돈 1등. 이 사람에게 들어간 피해는 돈을 2배로 줌'))}">현상금</span>`:''}${it}${P.rl.map(r=>`<span class="chip rel" data-tip="${esc(relTip(r))}">${RELIC[r].n}</span>`).join('')}`}
-function oppHTML(O,k,ok){const live=S.win==null,me=curMe(),lb=lockedBy(S,k,me),gd=false,half=!O.dead&&live&&lb>=0;return `<div class="opp ${k===tgt&&!O.dead&&live?'tgt':''} ${O.dead?'dead':''} ${gd?'guard':''} ${S.turn===k&&live?'turn':''}" data-pi="${k}" role="button" tabindex="0" aria-label="${esc(O.nm)} 대상으로 지정">${k===tgt&&!O.dead&&live?(half?`<span class="tag" data-tip="${esc(tipH('대상 · 피해 ½',entNm(lb)+'의 공격이 먼저 걸려 있어서 내 공격은 피해 절반'))}">대상 · ½</span>`:'<span class="tag">대상</span>'):half?`<span class="tag gd" data-tip="${esc(tipH('공격받는 중',entNm(lb)+'의 공격이 먼저 걸려 있음. 다른 사람이 추가로 거는 공격은 피해 절반'))}">½ 피해</span>`:''}${intBadge(k)}${porHTML(O,S.turn===k&&live)}<div>${nmHTML(O)}<div class="chips">${chips(O)}${ecoChips(O,k,true)}</div></div>${O.dead?'<span class="ko">탈락</span>':''}</div>`}
-function monHTML(){const m=S.m?dispE(MT):null;if(!m)return '';const live=S.win==null;const xs=S.it.filter(x=>x.a===MT);
- const intent=m.dead?'다음 라운드에 다음 몬스터':xs.length?`${xs[0].lab} ⚔${intDmg(S,xs[0])} → ${xs.map(x=>entNm(x.t)).join(', ')}`:m.charge?'힘 모으는 중 (다음 라운드 큰 한 방)':m.vul?'숨 고르는 중 (취약: 받는 피해 타격마다 +2)':'';
- return `<div class="opp mon ${MT===tgt&&!m.dead&&live?'tgt':''} ${m.dead?'dead':''}" data-pi="${MT}" role="button" tabindex="0" data-tip="${esc(tipH(m.nm+' · Lv '+m.lvl,(m.sp||'')+'. 공격하면 바로 맞고, 들어간 피해만큼 돈. 처치하면 카드 3장 중 1장 + 물약 + 돈 15'))}">${MT===tgt&&!m.dead&&live?'<span class="tag">대상</span>':''}<div class="pw"><div class="por monp">${esc(m.ic)}</div>${m.blk?`<div class="shield">${SHIELD}<b>${m.blk}</b></div>`:''}</div><div><div class="nm">${esc(m.nm)}<span>Lv ${m.lvl}</span></div><div class="hp"><i style="width:${Math.max(0,m.hp/m.mh*100)}%"></i><b>${Math.max(0,m.hp)} / ${m.mh}</b></div><div class="chips">${chips(m)}${m.loot?`<span class="chip gold">훔친 돈 ${m.loot}</span>`:''}${intent?`<span class="chip mint">${esc(intent)}</span>`:''}</div></div>${m.dead?'<span class="ko">처치됨</span>':''}</div>`}
-function meBarHTML(P,me,my){const inc=incoming(S,me);
- return `${ecoChips(P,me).replace(/<span class="chip" data-tip="[^"]*">물약 \d+<\/span>/,'')}${P.it.map((id,k)=>`<button class="itm" data-it="${k}" ${my?'':'disabled'} data-tip="${esc(tipH(ITEM[id].n,ITEM[id].d+(ITEM[id].tg?' (지금 대상에게)':'')+'. 내 턴에 공짜로 사용'))}">${ico(ITEM[id].ic)}${ITEM[id].n}</button>`).join('')}`}
-function render(){if(!S)return;const me=curMe(),P=S.p[me],n=S.p.length;fixTgt();const T=tgt>=0||tgt===MT?ent(S,tgt):null;
- const ready=(fq.length===0&&!ft&&!newFx())||shownTurn===me;const my=ready&&!S.shopPh&&S.turn===me&&S.win==null&&!passing&&!pending&&!P.dead&&!P.ai&&!P.so;const shopMine=(fq.length===0&&!ft&&!newFx())&&S.shopPh&&S.win==null&&!passing&&!P.dead&&!P.ai&&P.so;
+function intDmgSafe(x,v){try{return Math.round(estInt(S,x,v))}catch(e){return 0}}
+const intLabel=x=>x.code&&K[x.code]?K[x.code].n:(x.lab||'공격');
+function itsOn(k){return itsShown().filter(x=>k===MT?(x.t===MT&&x.a!==MT):(x.t===k||x.t2===k||(x.aoe&&x.a!==k&&x.a>=0&&k>=0)))}
+function canUnplay(){const me=curMe(),P=S&&S.p[me];return !!P&&S.ph==='atk'&&!GI&&!busy()&&!P.done&&!P.dead&&!P.ai&&S.win==null&&!passing&&!pending}
+function intsHTML(k){const me=curMe();const xs=itsOn(k);if(!xs.length)return '';const cu=canUnplay();
+ return `<div class="ints">${xs.map(x=>{const mine=cu&&x.a===me&&x.code;const d=intDmgSafe(x,k);const c=x.code&&K[x.code];const who=x.a===MT?(S.m?S.m.nm:'몬스터'):entNm(x.a);
+  const A=x.a>=0?S.p[x.a]:null;
+  const tip=tipH(`${who} · ${intLabel(x)}${d?' · 약 '+d:''}`,(c?plainTxt(c,A,k>=0?S.p[k]:null):'몬스터의 공격')+(x.aoe?'. 광역: 자리를 안 쓰고 모두를 맞힘':'')+'. 정산 때 '+(x.a===MT?'맨 먼저':'순번 '+(rkOf(S,x.a)+1)+'번째 사람 차례에')+' 터짐'+(mine?'. 클릭하면 거두기 (카드·에너지 환불)':''));
+  return `<span class="ib ${x.a===MT?'mon':'h'+A.hero}${mine?' mine':''}"${mine?` data-unp="${x.u}"`:''} data-tip="${esc(tip)}">${c?ico(c.ic):''}<b>${esc(x.a===me?'나':who)}</b> ${esc(intLabel(x))}${d?' '+d:''}${x.aoe?' · 광역':''}${mine?' ✕':''}</span>`}).join('')}</div>`}
+function seatTag(k){if(k===MT||k<0||!S||!S.it)return '';const h=holdersOf(S,k);if(!h.length&&S.ph!=='atk')return '';const me=curMe(),mine=h.includes(me),full=h.length>=2;
+ const tip=tipH('자리 '+h.length+'/2'+(h.length?' · '+h.map(a=>entNm(a)).join(', '):''),'한 사람에게는 공격자 2명까지. 3명째가 걸면 순번이 빠른 2명만 남고 밀린 공격은 카드·에너지가 환불돼요. 광역과 몬스터는 자리를 안 써요.'+(full&&S.lock5?' 지금은 마지막 5초라 가득 찬 대상에게 새로 걸 수 없어요.':''));
+ return `<span class="seat${full?' full':''}${mine?' mine':''}" data-tip="${esc(tip)}">자리 ${h.length}/2${mine?' · 내 공격':''}${full&&S.lock5&&!mine?' · 잠김':''}</span>`}
+function ecoChips(P,k,hide){return `${hide?'':`<span class="chip gold" data-tip="${esc(tipH('돈 '+P.g,'라운드마다 10, 막은 피해와 넣은 피해만큼 들어옴. 짝수 라운드 끝 상점에서 씀'))}">💰 ${P.g}</span>`}${P.rl.map(r=>`<span class="chip rel" data-tip="${esc(relTip(r))}">${RELIC[r].n}</span>`).join('')}`}
+function oppHTML(O,k){const live=S.win==null,sel=k===tgt&&!O.dead&&live;const dn=!O.dead&&live&&O.done&&inPh();
+ return `<div class="opp ${sel?'tgt':''} ${O.dead?'dead':''}" data-pi="${k}" role="button" tabindex="0" aria-label="${esc(O.nm)} 대상으로 지정">${sel?'<span class="tag">대상</span>':''}${intsHTML(k)}${porHTML(O,false)}<div>${nmHTML(O)}<div class="chips">${seatTag(k)}${chips(O)}${ecoChips(O,k,true)}${dn?'<span class="chip dn">완료 ✓</span>':''}</div></div>${O.dead?'<span class="ko">탈락</span>':''}</div>`}
+function monHTML(){const m=S.m?dispE(MT):null;
+ if(!m){const nx=MONS.find(b=>b.r>S.round);return `<div class="monx">🐾 몬스터 없음${nx?' · 다음: '+nx.r+'라운드 '+nx.ic+' '+nx.nm:''}</div>`}
+ const live=S.win==null,sel=MT===tgt&&!m.dead&&live;const xs=itsShown().filter(x=>x.a===MT);
+ const intent=m.dead?'':xs.length?`${xs[0].lab} ⚔${intDmgSafe(xs[0])} → ${xs.map(x=>entNm(x.t)).join(', ')}`:'';
+ return `<div class="opp mon ${sel?'tgt':''} ${m.dead?'dead':''}" data-pi="${MT}" role="button" tabindex="0" data-tip="${esc(tipH(m.nm,(m.sp||'')+'. 몬스터를 치는 공격은 자리를 안 써요. 라운드 시작 때 남은 체력 비율이 가장 높은 사람(같으면 순번이 늦은 사람)을 노리고, 마지막 일격을 넣은 사람이 보상을 모두 가져요'))}">${sel?'<span class="tag">대상</span>':''}${intsHTML(MT)}<div class="pw"><div class="por monp">${esc(m.ic)}</div>${m.blk?`<div class="shield">${SHIELD}<b>${m.blk}</b></div>`:''}</div><div><div class="nm">${esc(m.nm)}</div><div class="hp"><i style="width:${Math.max(0,m.hp/m.mh*100)}%"></i><b>${Math.max(0,m.hp)} / ${m.mh}</b></div><div class="chips">${chips(m)}${intent?`<span class="chip mint">${esc(intent)}</span>`:''}</div></div>${m.dead?'<span class="ko">처치됨</span>':''}</div>`}
+function meBarHTML(P,me){const mine=itsShown().filter(x=>x.a===me&&x.code);const cu=canUnplay();
+ return `${ecoChips(P,me)}${mine.length?'<span class="mine-l">내 공격</span>':''}${mine.map(x=>{const c=K[x.code];return `<button class="itm" ${cu?`data-unp="${x.u}"`:'disabled'} data-tip="${esc(tipH((c?c.n:'')+(cu?' 거두기':''),cu?'클릭하면 예고를 거두고 카드와 에너지가 돌아와요':'지금은 거둘 수 없어요'))}">${c?ico(c.ic):''}${esc(c?c.n:'')} → ${x.aoe?'모두':esc(entNm(x.t))}${x.t2!=null&&x.t2>=0?' · '+esc(entNm(x.t2)):''}${cu?' ✕':''}</button>`}).join('')}`}
+function rndHTML(){const me=curMe();if(settling&&S.ph!=='end')return `라운드 ${S.ph==='shop'?S.round:Math.max(1,S.round-1)} · 정산<small>예고가 순번대로 하나씩 터져요</small>`;const pn=S.ph==='shop'?(S.shopMini?'미니 상점':'정식 상점'):(PHN[S.ph]||'');
+ const ords=(inPh()||S.ph==='shop')?S.ord.map((k,r)=>{const Q=S.p[k];const dn=inPh()&&Q.done&&!Q.dead;return `<span class="ob${k===me?' me':''}${Q.dead?' dead':''}${dn?' dn':''}" data-tip="${esc(tipH('순번 '+(r+1)+' · '+(k===me?'나':Q.nm),'정산에서 이 순서로 공격이 터지고, 자리 경쟁에서 앞서요. 매 라운드 한 칸씩 돌아요'+(dn?'. 이번 단계 완료':'')))}">${r+1} ${esc(k===me?'나':Q.nm)}${dn?' ✓':''}</span>`}).join(''):'';
+ const al=others(S,-1).length;const fog=S.round>=SD_ROUND?`독안개: 라운드 끝 −${fogDmg(S.round)}`:S.round>=SD_ROUND-3?`${SD_ROUND}라운드부터 독안개`:'';
+ return `라운드 ${S.round} · ${pn}<small>생존 ${al}명${fog?' · '+fog:''}</small>${ords?`<small class="ords">순번 ${ords}</small>`:''}`}
+function render(){if(!S)return;const me=curMe(),P=S.p[me],n=S.p.length;if(!P)return;fixTgt();
+ if(inPh()&&!busy())prevIt=S.it.slice();
+ const T=tgt>=0||tgt===MT?ent(S,tgt):null;const idle=!busy();
+ const live=S.win==null&&!passing&&!P.dead&&!P.ai&&idle;
+ const my=live&&inPh()&&!pending&&!P.done&&!P.so;
+ const shopMine=live&&S.ph==='shop'&&P.so;
+ if(sel2&&!my)sel2=null;
  const ord=[];for(let d=1;d<n;d++)ord.push((me+d)%n);
- const ob=$('#opps');ob.classList.toggle('many',n>4);const tl=targets(S,me);ob.innerHTML=monHTML()+ord.map(k=>oppHTML(dispE(k),k,tl.includes(k)||P.dead)).join('');
- const pm=$('#pt-me');pm.dataset.pi=me;const DP=dispE(me);pm.innerHTML=porHTML(DP,S.turn===me&&S.win==null)+`<div>${nmHTML(DP)}<div class="chips">${chips(P)}</div></div>`+incHTML(me);
- $('#mebar2').innerHTML=meBarHTML(P,me,my);renderShop(P,shopMine&&!P.rw);renderRw(P,(fq.length===0&&!ft&&!newFx())&&!passing&&!P.dead&&!P.ai&&!!P.rw&&S.win==null);
- document.body.classList.toggle('discard',P.pd>0&&S.turn===me&&!P.ai);$('#discP').hidden=!(P.pd>0&&S.turn===me&&!P.ai);$('#discP').textContent='버릴 카드 '+(P.pd||0)+'장을 고르세요 (클릭)';$('#tgtL').innerHTML=P.pd>0&&S.turn===me?'<b>버릴 카드 '+P.pd+'장을 골라 클릭</b>':T&&!P.dead&&S.win==null&&anyTargets(S,me).length>1?`카드를 적에게 끌어다 놓기 · 클릭하면 <b>${esc(T.nm)}</b>에게`:'';
+ const ob=$('#opps');ob.classList.toggle('many',n>4);ob.innerHTML=monHTML()+ord.map(k=>oppHTML(dispE(k),k)).join('');
+ const pm=$('#pt-me');pm.dataset.pi=me;const DP=dispE(me);pm.innerHTML=porHTML(DP,false)+`<div>${nmHTML(DP)}<div class="chips">${chips(P)}${P.done&&inPh()&&!P.dead?'<span class="chip dn">완료 ✓</span>':''}</div></div>`+incHTML(me);
+ $('#mebar2').innerHTML=meBarHTML(P,me);renderShop(P,shopMine&&!P.rw);renderRw(P,live&&!!P.rw);
+ const disc=P.pd>0&&my;document.body.classList.toggle('discard',disc);$('#discP').hidden=!disc;$('#discP').textContent='버릴 카드 '+(P.pd||0)+'장을 고르세요 (클릭)';
+ $('#tgtL').innerHTML=disc?'<b>버릴 카드 '+P.pd+'장을 골라 클릭</b>':sel2?'<b>두 번째 대상을 골라 클릭</b>':my&&S.ph==='atk'&&T&&anyTargets(S,me).length>1?`카드를 적에게 끌어다 놓기 · 클릭하면 <b>${esc(T.nm)}</b>에게`:(S.ph==='rsp'&&!P.dead&&!P.done&&!P.ai?'대응 단계: 공격 카드는 못 써요':'');
  $('#mpiles').innerHTML=`<button data-pile="dr">덱 ${P.dr.length}</button> <button data-pile="ds">버림 ${P.ds.length}</button>${P.ex.length?` <button data-pile="ex">소멸 ${P.ex.length}</button>`:''}`;
  $('#orb').innerHTML=`<b>${P.en}</b><small>에너지</small>`;
- const al=others(S,-1).length;
- $('#rnd').innerHTML=`라운드 ${S.round} · 생존 ${al}명${S.round>=SD_ROUND-3?`<small>${S.round>=SD_ROUND?'서든데스: 턴 시작마다 피해 증가':SD_ROUND+'라운드부터 서든데스'}</small>`:''}`;
+ $('#rnd').innerHTML=rndHTML();
  const hand=$('#hand');let any=false;
  if(drag&&drag.on){any=true}else if(passing){hand.innerHTML=''}
  else if(P.dead){hand.innerHTML='<p id="spec">탈락 — 관전 중</p>'}
  else{const hn=P.hd.length;const seenU=render.seen||new Set();render.fl={};hand.querySelectorAll('.card[data-u]').forEach(b=>render.fl[b.dataset.u]=b.offsetLeft);hand.innerHTML=P.hd.map((u,k)=>{const code=P.cards[u],c=K[code];const can=my&&(P.pd>0||canPlay(P,c,S,me,u));if(can)any=true;const off=k-(hn-1)/2;return `<button class="card h${c.h}${c.t==='c'?' hc':''} ${can?'can':'no'}${seenU.has(u)?' seen':''}" data-u="${u}" style="--r:${off*3}deg;--y:${Math.abs(off)**1.7*2.2}px;--k:${k}">${cardInner(code,P,needT(c)?T:null,u)}</button>`}).join('')}
- const eb=$('#endb');eb.disabled=!my;eb.textContent=S.shopPh?(P.so?'상점 이용 중':'상점 기다리는 중…'):S.win!=null?'게임 종료':P.dead?'관전 중':my?'턴 종료':pending?'전송 중…':`${S.p[S.turn].nm} 차례…`;eb.classList.toggle('glow',my&&!any);
- $('#pass').hidden=!passing||S.win!=null;if(passing)$('#passNm').textContent=S.shopPh&&passTo>=0?S.p[passTo].nm+' 상점':S.p[S.turn].nm+' 차례';
+ const eb=$('#endb');const canDone=live&&inPh()&&!pending;
+ eb.disabled=!canDone;eb.textContent=S.ph==='shop'?(P.so?'상점 이용 중':'상점 기다리는 중…'):S.win!=null?'게임 종료':P.dead?'관전 중':pending?'전송 중…':P.done?'완료 취소':S.ph==='rsp'?'대응 완료':'공격 완료';eb.classList.toggle('glow',my&&!any);
+ $('#pass').hidden=!passing||S.win!=null;if(passing)$('#passNm').textContent=S.ph==='shop'&&passTo>=0?S.p[passTo].nm+' 상점':(passTo>=0?S.p[passTo].nm:'')+' 입력할 순서';
  if(!(drag&&drag.on)){render.seen=new Set(P.dead||passing?[]:P.hd);layoutHand();flipHand()}}
 let handLock=0;const HLOCK=300;
 function flipHand(){const fl=render.fl;render.fl=null;if(!fl)return;let mv=false;$('#hand').querySelectorAll('.card[data-u]').forEach(b=>{const o=fl[b.dataset.u];if(o==null)return;const dx=o-b.offsetLeft;if(Math.abs(dx)<2)return;mv=true;if(b.animate)b.animate([{translate:dx+'px 0'},{translate:'0 0'}],{duration:180,easing:'ease-out'})});if(mv)handLock=Math.max(handLock,Date.now()+HLOCK)}
 function layoutHand(){const h=$('#hand'),cs=[...h.querySelectorAll('.card')];if(!cs.length)return;const cw=cs[0].offsetWidth,n=cs.length,av=h.clientWidth-20;const g=n>1?Math.min(6,(av-n*cw)/(n-1)):0;cs.forEach((c,k)=>c.style.marginLeft=k?g+'px':'0')}
 addEventListener('resize',layoutHand);
-function pickT(k){if(!S||k===curMe())return;const E=ent(S,k);if(!E||E.dead)return;tgt=k;tgtMan=true;sfx('pick');render()}
+function pickT(k){if(!S||k===curMe())return;const E=ent(S,k);if(!E||E.dead)return;
+ if(sel2){if(k===sel2.tg||k===MT){toast('다른 사람을 골라요');return}if(!seatFree(S,curMe(),k)){toast('그 사람은 자리가 가득 찼어요');return}const s2=sel2;sel2=null;tgt=s2.tg;doAct('p',s2.u,{tg2:k});render();return}
+ tgt=k;tgtMan=true;sfx('pick');render()}
 $('#opps').addEventListener('click',e=>{const o=e.target.closest('.opp');if(o)pickT(+o.dataset.pi)});
 $('#opps').addEventListener('keydown',e=>{const o=e.target.closest('.opp');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickT(+o.dataset.pi)}});
 
 /* ---------- 마우스 올리면 설명 ---------- */
-const KWD={'마력 누수':'내 턴 시작마다 충전 −N','급소':'이번 턴에만 공격 타격마다 피해 +N','충전':'마도사 자원. 최대 10, 판 내내 유지. 큰 주문이 전부 소모해 피해를 키움','마력 오라':'내 턴 시작마다 충전 +N','견고':'카드·물약으로 얻는 방어도 +N. 판 내내 유지','광폭화':'체력이 절반 이하면 공격 타격마다 +4','방어도 무시':'방어도에 막히지 않고 체력에 바로 들어감','예고':'공격은 대상 머리 위에 걸리고, 그 사람 턴이 끝날 때 터짐','소멸':'쓰면 이번 판에서 다시 안 나옴','보존':'턴이 끝나도 손에 남음. 남을 때마다 강해지고, 쓰면 원래대로','휘발':'이번 턴에 안 쓰면 사라짐 (소멸)','선천성':'판 첫 손패에 반드시 들어옴','사용 불가':'쓸 수 없음. 손패 자리만 차지함','투지':'공격 타격마다 피해 +N','취약':'받는 피해 타격마다 +2. 걸린 사람의 턴이 끝날 때마다 1 감소','약화':'주는 피해 타격마다 −2. 걸린 사람의 턴이 끝날 때마다 1 감소','독':'턴 시작에 N 피해 (방어도 무시), 그 후 1 감소','가시':'나를 공격하면 타격마다 공격자가 N 피해. 내 다음 턴 시작에 사라짐','독 오라':'내 턴 시작마다 대상에게 독 N','방벽 오라':'내 턴 시작마다 방어도 N','대비':'다음 턴 시작에 방어도 N','방어도':'피해를 대신 받음. 내 다음 턴 시작에 사라짐','상처':'쓸 수 없는 카드. 손패 자리만 차지함','X':'남은 에너지를 전부 써서 X번','에너지':'카드를 쓰는 비용. 매 턴 3','버리기':'고른 카드를 버린 카드 더미로'};
+const KWD={'마력 누수':'라운드 시작마다 충전 −N','급소':'이번 라운드에만 공격 타격마다 피해 +N','충전':'마도사 자원. 최대 10, 판 내내 유지. 큰 주문이 전부 소모해 피해를 키움','마력 오라':'라운드 시작마다 충전 +N','견고':'카드로 얻는 방어도 +N. 판 내내 유지','광폭화':'체력이 절반 이하면 공격 타격마다 +4','방어도 무시':'방어도에 막히지 않고 체력에 바로 들어감','예고':'공격 카드는 거는 즉시 대상 머리 위에 예고로 보이고, 정산 때 순번대로 터짐','소멸':'쓰면 이번 판에서 다시 안 나옴','보존':'라운드가 끝나도 손에 남음. 남을 때마다 강해지고, 쓰면 원래대로','휘발':'이번 라운드에 안 쓰면 사라짐 (소멸)','선천성':'판 첫 손패에 반드시 들어옴','사용 불가':'쓸 수 없음. 손패 자리만 차지함','투지':'공격 타격마다 피해 +N','취약':'받는 피해 타격마다 +2. 라운드가 끝날 때마다 1 감소','약화':'주는 피해 타격마다 −2. 라운드가 끝날 때마다 1 감소','독':'건 다음 라운드 시작에 N 피해 (방어도 무시), 그 후 1 감소','가시':'나를 공격하면 타격마다 공격자가 N 피해. 라운드가 끝나면 사라짐','독 오라':'정산 끝에 이번 라운드 내가 자리를 잡은 상대 1명에게 독 N','방벽 오라':'라운드 시작마다 방어도 N','대비':'다음 라운드 시작에 방어도 N','방어도':'피해를 대신 받음. 라운드가 끝나면 사라짐','상처':'쓸 수 없는 카드. 손패 자리만 차지함','X':'남은 에너지를 전부 써서 X번','에너지':'카드를 쓰는 비용. 라운드마다 3. 공격 단계와 대응 단계에 나눠 쓰고 중간에 다시 차지 않음','버리기':'고른 카드를 버린 카드 더미로','자리':'한 사람에게 공격자 2명까지. 3명째가 걸면 순번이 빠른 2명만 남음'};
 const CHIPK={nb:'대비',leak:'마력 누수',foc:'급소',chg:'충전',amp:'마력 오라',fort:'견고',rage:'광폭화',str:'투지',vul:'취약',weak:'약화',poi:'독',thorns:'가시',ven:'독 오라',ward:'방벽 오라',enMod:'에너지'};
 const KBYNAME={};for(const k in K)KBYNAME[K[k].n]=k;
 function tipCardHTML(code){const c=K[code];if(!c)return '';let me=null,T=null;try{if(S&&S.p){const P=S.p[curMe()];if(P&&P.cards.includes(code))me=P;if(tgt>=0&&needT(c))T=S.p[tgt]}}catch(e){}
@@ -816,34 +885,37 @@ const tipEl=document.createElement('div');tipEl.className='tip';tipEl.hidden=tru
 function hideTip(){tipEl.hidden=true}
 document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||document.body.classList.contains('dragging')){hideTip();return}
  const el=e.target.closest&&e.target.closest('[data-tip],.card,.chip[data-k]');if(!el||el.closest('#dragG,.ghost,.dghost')){hideTip();return}
- let h='';if(el.dataset.tip){h=el.dataset.tip}else if(el.classList.contains('chip')){const k=el.dataset.k;h=`<h4>${esc(el.textContent)}</h4><div>${k==='enMod'?'다음 턴 에너지가 이만큼 바뀜':KWD[CHIPK[k]]||''}</div>`}
+ let h='';if(el.dataset.tip){h=el.dataset.tip}else if(el.classList.contains('chip')){const k=el.dataset.k;h=`<h4>${esc(el.textContent)}</h4><div>${k==='enMod'?'다음 라운드 에너지가 이만큼 바뀜':KWD[CHIPK[k]]||''}</div>`}
  else{const n=el.querySelector('.cn');const code=n&&KBYNAME[n.textContent];h=code?tipCardHTML(code):''}
  if(!h){hideTip();return}tipEl.innerHTML=h;tipEl.hidden=false;const r=tipEl.getBoundingClientRect();let L=e.clientX+16,T=e.clientY+16;if(L+r.width>innerWidth-8)L=e.clientX-r.width-16;if(T+r.height>innerHeight-8)T=innerHeight-r.height-8;tipEl.style.left=Math.max(8,L)+'px';tipEl.style.top=Math.max(8,T)+'px'});
 document.addEventListener('pointerdown',hideTip);
-window.__T=()=>({newGame,play,endT,K,MT,aiDeck,getS:()=>S,render,applyAct});
+window.__T=()=>({newGame,play,endT,K,MT,aiDeck,getS:()=>S,render,applyAct,aiPick,aiTick,advance,forceNext,settle,roundStart,estInt,incoming,seatFree,holdersOf,simGame,pack,unpack,nextViewer,playCard,doAct});
+function simGame(ds,cap=4000){const st=newGame(ds,1);let g=0;while(st.win==null&&g++<cap){if(st.ph==='shop'){for(let k=0;k<st.p.length;k++)if(st.p[k].so)shopDone(st,k);continue}
+ const cand=st.ord.filter(k=>{const P=st.p[k];return P.ai&&!P.dead&&!P.done});if(!cand.length){forceNext(st);continue}const i=cand[(st.rr=(st.rr||0)+1)%cand.length];const a=aiPick(st,i);if(!applyAct(st,i,a)&&!applyAct(st,i,{t:'e'}))forceNext(st)}return st}
 const ARCH={W:{'투지':['if','hb','hb','ch'],'방어':['ho','bd','tf','iw'],'광폭':['rg','cr','ww','if']},
  R:{'독':['dp','fg','nb','pb'],'연타':['rd','fn','vs','ki'],'회피독':['dg','co','pp','dp']},
  M:{'화염구':['fo','fb','am','md'],'번개':['fo','cl','cl','ms'],'방출':['ms','ov','rf','fb']}};
-window.cdArch=(n=50,hs=['W','M'])=>{const out={win:{},games:{},arch:{},rounds:0,stall:0};for(let g=0;g<n;g++){const pick=h=>{const ks=Object.keys(ARCH[h]);return ks[rnd(ks.length)]};const ar=hs.map(pick);const ds=hs.map((h,k)=>({nm:'AI'+k,hero:h,ai:true,cards:deckOf(h,ARCH[h][ar[k]])}));const st=newGame(ds,1);let s=0;while(st.win==null&&s++<8000){const i=st.turn;const a=aiPick(st)||{t:'e'};if(!applyAct(st,i,a)){if(st.p[i].so)shopDone(st,i);else endT(st,i)}}if(st.win==null){out.stall++;continue}out.rounds+=st.round;hs.forEach((h,k)=>{const key=h+':'+ar[k];out.games[key]=(out.games[key]||0)+1;out.games[h]=(out.games[h]||0)+1});const w=st.win;const kw=hs[w]+':'+ar[w];out.win[kw]=(out.win[kw]||0)+1;out.win[hs[w]]=(out.win[hs[w]]||0)+1}out.avg=(out.rounds/(n-out.stall)).toFixed(1);return out};
-window.cdSim=(n=50,np=4,hs=null)=>{const out={rounds:[],win:{W:0,R:0,M:0},games:{W:0,R:0,M:0},stall:0,shop:0,mon:0};for(let g=0;g<n;g++){const ds=Array.from({length:np},(_,k)=>aiDeck('AI'+k,hs&&hs[k]));const st=newGame(ds,1);let s=0;while(st.win==null&&s++<6000){const i=st.turn;const a=aiPick(st)||{t:'e'};if(a.t==='d')out.shop++;if(!applyAct(st,i,a)){if(st.p[i].so)shopDone(st,i);else endT(st,i)}}if(st.win==null){out.stall++;continue}out.rounds.push(st.round);ds.forEach(d=>out.games[d.hero]++);out.win[st.p[st.win].hero]++;out.mon+=st.m?st.m.lvl-1:0}const r=out.rounds.sort((a,b)=>a-b);out.avg=(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1);out.med=r[r.length>>1];out.max=r[r.length-1];delete out.rounds;return out};
+window.cdArch=(n=50,hs=['W','M'])=>{const out={win:{},games:{},arch:{},rounds:0,stall:0};for(let g=0;g<n;g++){const pick=h=>{const ks=Object.keys(ARCH[h]);return ks[rnd(ks.length)]};const ar=hs.map(pick);const ds=hs.map((h,k)=>({nm:'AI'+k,hero:h,ai:true,cards:deckOf(h,ARCH[h][ar[k]])}));const st=simGame(ds);if(st.win==null){out.stall++;continue}out.rounds+=st.round;hs.forEach((h,k)=>{const key=h+':'+ar[k];out.games[key]=(out.games[key]||0)+1;out.games[h]=(out.games[h]||0)+1});for(const w of st.wins){const kw=hs[w]+':'+ar[w];out.win[kw]=(out.win[kw]||0)+1/st.wins.length;out.win[hs[w]]=(out.win[hs[w]]||0)+1/st.wins.length}}out.avg=(out.rounds/(n-out.stall)).toFixed(1);return out};
+window.cdSim=(n=50,np=4,hs=null)=>{const out={rounds:[],win:{W:0,R:0,M:0},games:{W:0,R:0,M:0},stall:0,draw:0,mon:0,monOk:0,monBy:{slime:0,wolf:0,dragon:0},err:0};for(let g=0;g<n;g++){const ds=Array.from({length:np},(_,k)=>aiDeck('AI'+k,hs&&hs[k]));let st;try{st=simGame(ds)}catch(e){out.err++;out.lastErr=String(e&&e.stack||e).slice(0,300);continue}if(st.win==null){out.stall++;continue}out.rounds.push(st.round);ds.forEach(d=>out.games[d.hero]++);if(st.wins.length>1)out.draw++;for(const w of st.wins)out.win[st.p[w].hero]+=1/st.wins.length;for(const e of st.mlog){out.mon++;if(e.ok){out.monOk++;out.monBy[e.k]++}}}const r=out.rounds.sort((a,b)=>a-b);out.avg=(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1);out.med=r[r.length>>1];out.max=r[r.length-1];delete out.rounds;return out};
 function plainTxt(c,A,T){return txt(c,A,T).replace(/<[^>]+>/g,'')}
-function incHTML(me){const xs=S.it.filter(x=>x.t===me);if(!xs.length)return '';const P=S.p[me];const tot=xs.reduce((s,x)=>s+intDmg(S,x),0);
- return `<div class="incs"><div class="isum" data-tip="${esc(tipH('들어올 공격 '+xs.length+'개 · 약 '+tot,'내 턴이 끝날 때 차례로 터짐. 그 전에 방어도를 쌓으면 막고, 막은 만큼 돈을 받음'))}">내 턴 끝에 맞음<br><b>⚔ ${tot}</b> · 방어도 ${P.blk}</div>${xs.map(x=>{const d=intDmg(S,x);const c=x.code?K[x.code]:null;const A=x.a===MT?S.m:S.p[x.a];
-  return `<div class="icard h${c?c.h:'N'} ${c?'':'imon'}" data-tip="${esc(tipH((c?c.n:'몬스터 · '+x.lab)+' · 약 '+d,entNm(x.a)+'의 공격'+(c?': '+plainTxt(c,A,P):'')+(x.half?'. 다른 공격이 먼저 걸려 있어서 피해 절반':'')))}"><span class="ia">${c?ico(c.ic):(S.m?S.m.ic:'')}</span><b>${esc(c?c.n:x.lab)}</b><span class="d">⚔ ${d}${x.half?' <i>½</i>':''}</span><small>${esc(entNm(x.a))}</small></div>`}).join('')}</div>`}
+function incHTML(me){const xs=itsShown().filter(x=>x.t===me||x.t2===me||(x.aoe&&x.a!==me&&x.a>=0));if(!xs.length)return '';const P=S.p[me];const tot=xs.reduce((s,x)=>s+intDmgSafe(x,me),0);
+ return `<div class="incs"><div class="isum" data-tip="${esc(tipH('들어올 공격 '+xs.length+'개 · 약 '+tot,'정산 때 순번대로 터짐. 대응 단계에 방어도를 쌓으면 막고, 막은 만큼 돈을 받음'))}">정산 때 맞음<br><b>⚔ ${tot}</b> · 방어도 ${P.blk}</div>${xs.map(x=>{const d=intDmgSafe(x,me);const c=x.code?K[x.code]:null;const A=x.a===MT?S.m:S.p[x.a];
+  return `<div class="icard h${c?c.h:'N'} ${c?'':'imon'}" data-tip="${esc(tipH((c?c.n:'몬스터 · '+x.lab)+' · 약 '+d,entNm(x.a)+'의 공격'+(c?': '+plainTxt(c,A,P):'')))}"><span class="ia">${c?ico(c.ic):(S.m?esc(S.m.ic):'')}</span><b>${esc(c?c.n:x.lab)}</b><span class="d">⚔ ${d}</span><small>${esc(entNm(x.a))}</small></div>`}).join('')}</div>`}
 function renderRw(P,open){const M=$('#rwM');if(!open){M.hidden=true;return}M.hidden=false;$('#rwC').innerHTML=P.rw.map((code,k)=>`<div class="sbuy"><button class="card h${K[code].h}" data-rw="${k}">${cardInner(code)}</button></div>`).join('')}
 $('#rwM').addEventListener('click',e=>{const b=e.target.closest('[data-rw],#rwX');if(!b||!S)return;sfxInit();const k=b.id==='rwX'?-1:+b.dataset.rw;rwAct(k);sfx('pick')});
 function rwAct(k){const me=curMe();if(mode==='net'&&!net.host){if(pending)return;net.actN++;net.acts=[...net.acts,{n:net.actN,rd:net.rd,t:'k',u:k}].slice(-6);net.T.set({acts:net.acts});pending=true;clearTimeout(doAct.t);doAct.t=setTimeout(()=>{pending=false;render()},5000);$('#rwM').hidden=true;return}if(applyAct(S,me,{t:'k',u:k}))afterChange()}
 /* ---------- 상점 ---------- */
 function relTip(r){return tipH('유물 · '+RELIC[r].n+' ['+RELIC[r].b+']',RELIC[r].d+'. 판 끝까지 유지')}
-function renderShop(P,open){const M=$('#shopM');if(!open||!P.shop){M.hidden=true;return}const sh=P.shop;if(M.hidden){$('#reveal').classList.remove('on');$('#reveal').innerHTML='';$('#banner').classList.remove('on')}M.hidden=false;const cp=price(P,CARDPRICE),rp=price(P,RELICPRICE),xp=rerollPrice(P);
- $('#shopG').innerHTML=`💰 ${P.g} · ${S.round}라운드 끝 상점. 모두 함께 열리고, 다 고르면 다음 라운드가 시작돼요`;
- $('#shopC').innerHTML=sh.c.map((code,k)=>{const sold=sh.b[k];return `<div class="sbuy"><div class="card h${K[code].h} ${sold?'sold':''}">${cardInner(code)}</div><button class="btn sm" data-buy="${k}" ${sold||P.g<cp?'disabled':''}>${sold?'샀음':cp+' 💰'}</button></div>`}).join('')
+function renderShop(P,open){const M=$('#shopM');if(!open||!P.shop){M.hidden=true;return}const sh=P.shop;const mini=!!sh.mini;if(M.hidden){$('#reveal').classList.remove('on');$('#reveal').innerHTML='';$('#banner').classList.remove('on')}M.hidden=false;const cp=price(P,CARDPRICE),rp=price(P,RELICPRICE);
+ $('#shopG').innerHTML=`💰 ${P.g} · ${S.round}라운드 끝 ${mini?'미니':'정식'} 상점 · ${mini?'카드 최대 2장 사기 또는 카드 빼기 1회 중 하나':'카드·유물 사기 + 카드 빼기 1회'}. 모두 따로 열려 있고, 다 고르면 다음 라운드가 시작돼요`;
+ $('#shopC').innerHTML=sh.c.map((code,k)=>{const sold=sh.b[k];const off=sold||P.g<cp||(mini&&(sh.rm||(sh.nb||0)>=2));return `<div class="sbuy"><div class="card h${K[code].h} ${sold?'sold':''}">${cardInner(code)}</div><button class="btn sm" data-buy="${k}" ${off?'disabled':''}>${sold?'샀음':cp+' 💰'}</button></div>`}).join('')
   +sh.l.map((r,k)=>`<div class="sbuy"><div class="box relbox" data-tip="${esc(relTip(r))}"><b style="color:var(--gold)">유물 · ${RELIC[r].b}</b><p style="color:var(--ink)">${RELIC[r].n}</p><p style="font-size:12px">${RELIC[r].d}</p></div><button class="btn sm" data-rel="${k}" ${sh.lb[k]||P.g<rp?'disabled':''}>${sh.lb[k]?'샀음':rp+' 💰'}</button></div>`).join('');
  const live=[...P.dr,...P.ds];const seen={};const pr=rmPrice(P);
- $('#shopX').innerHTML=`<div class="row"><button class="btn ghost sm" data-rr="1" ${P.g<xp?'disabled':''}>카드 다시 뽑기 (${xp} 💰)</button></div><div class="row"><b>카드 빼기 (${sh.rm?'이번엔 함':pr+' 💰'})</b>${live.filter(u=>{const c=P.cards[u];if(seen[c])return false;seen[c]=1;return true}).map(u=>`<button class="rmc" data-rmu="${u}" ${sh.rm||P.g<pr||live.length<=6?'disabled':''}>${K[P.cards[u]].n}</button>`).join('')}</div>`}
-$('#shopM').addEventListener('click',e=>{const b=e.target.closest('[data-buy],[data-rel],[data-rmu],[data-rr],#shopD');if(!b||b.disabled)return;sfxInit();
- if(b.id==='shopD')doAct('d');else if(b.dataset.buy!=null)doAct('b',+b.dataset.buy);else if(b.dataset.rel!=null)doAct('l',+b.dataset.rel);else if(b.dataset.rr)doAct('x',0);else doAct('r',+b.dataset.rmu);sfx('pick')});
-$('#mebar2').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b||b.disabled)return;sfxInit();doAct('i',+b.dataset.it)});
+ $('#shopX').innerHTML=`<div class="row"><b>카드 빼기 (${sh.rm?'이번엔 함':pr+' 💰'})</b>${live.filter(u=>{const c=P.cards[u];if(seen[c])return false;seen[c]=1;return true}).map(u=>`<button class="rmc" data-rmu="${u}" ${sh.rm||P.g<pr||live.length<=6||(mini&&(sh.nb||0)>0)?'disabled':''}>${K[P.cards[u]].n}</button>`).join('')}</div>`}
+$('#shopM').addEventListener('click',e=>{const b=e.target.closest('[data-buy],[data-rel],[data-rmu],#shopD');if(!b||b.disabled)return;sfxInit();
+ if(b.id==='shopD')doAct('d');else if(b.dataset.buy!=null)doAct('b',+b.dataset.buy);else if(b.dataset.rel!=null)doAct('l',+b.dataset.rel);else doAct('r',+b.dataset.rmu);sfx('pick')});
+// 내가 건 예고 거두기 (공격 단계)
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-unp]');if(!b||b.disabled||!S)return;e.stopPropagation();e.preventDefault();sfxInit();doAct('c',+b.dataset.unp);sfx('pick')},true);
 /* ---------- fx ---------- */
 let fq=[],ft=null;
 let FF=1;try{FF=localStorage.getItem('cd-ff')==='1'?3:1}catch(e){}
@@ -856,30 +928,32 @@ function lgDraw(){const el=$('#alog');if(el)el.innerHTML=LG.map(x=>`<div>${esc(x
 function lgAdd(t){const x={t};LG.push(x);if(LG.length>5)LG.shift();lgDraw();return x}
 function lgCtx(t,src){LC={t,src,d:0,b:0,x:null}}
 function logFx(f){const C=c=>K[c]?K[c].n:String(c||'').replace(/^@/,'')||'공격';
- if(f.k==='turn'){LC=null;return}
- if(f.k==='res'){lgCtx(f.i,`${lgNm(f.w)} ${C(f.v)} → ${lgNm(f.i)}`);LC.a=f.w;LC.x=lgAdd(LC.src);return}
- if(f.k==='card'){const c=K[f.v];if(!c){LC=null;return}if(!(f.w>=0||f.w===MT)){LC=null;return}lgCtx(f.w,`${lgNm(f.i)} ${c.n}${f.w>=0||f.w===MT?' → '+lgNm(f.w):''}`);LC.a=f.i;return}
- if(f.k==='st'&&f.v==='sd'){lgCtx(f.i,'서든데스 → '+lgNm(f.i));return}
+ if(f.k==='round'){LC=null;lgAdd(`── 라운드 ${f.v} ──`);return}
+ if(f.k==='phase'){LC=null;lgAdd('대응 단계');return}
+ if(f.k==='settle'){LC=null;lgAdd('정산: 순번대로 터짐');return}
+ if(f.k==='res'){lgCtx(f.i,`${lgNm(f.w)} ${C(f.v)} → ${f.i<0&&f.i!==MT?'모두':lgNm(f.i)}`);LC.a=f.w;LC.x=lgAdd(LC.src);return}
+ if(f.k==='card'){const c=K[f.v];LC=null;if(!c||!(f.w>=0||f.w===MT))return;lgAdd(`${lgNm(f.i)} ${c.n} → ${lgNm(f.w)} (예고)`);return}
+ if(f.k==='cancel'){lgAdd(`${lgNm(f.w)} ${C(f.v)} 취소 (환불)`);return}
  if(f.k==='hit'){if(LC&&f.i===LC.t){LC.d+=f.v||0;LC.b+=f.w||0;const t=`${LC.src}: ${LC.d} 피해${LC.b?', '+LC.b+' 막음':''}`;if(LC.x){LC.x.t=t;lgDraw()}else LC.x=lgAdd(t)}
   else if(LC&&f.i===LC.a)lgAdd(`반격: ${lgNm(LC.t)} → ${lgNm(f.i)} ${f.v} 피해`);
   else lgAdd(`${lgNm(f.i)}: ${f.v} 피해${f.w?', '+f.w+' 막음':''}`);return}
  if(f.k==='poi')lgAdd(`${lgNm(f.i)}: 독 ${f.v} 피해`);
+ else if(f.k==='fog')lgAdd(`${lgNm(f.i)}: 독안개 ${f.v} 피해`);
  else if(f.k==='heal')lgAdd(`${lgNm(f.i)}: ${f.v} 회복`);
  else if(f.k==='mko')lgAdd(`${f.v} 처치${f.w>=0?' · '+lgNm(f.w):''}`);
- else if(f.k==='split')lgAdd('슬라임 분열!');
- else if(f.k==='flee')lgAdd(`${f.v} 도망${f.w?' (돈 '+f.w+')':''}`);
- else if(f.k==='ko')lgAdd(`${lgNm(f.i)} 탈락`);
- else if(f.k==='reflect')lgAdd(`반사: ${lgNm(f.i)} → ${lgNm(f.w)}`);
- else if(f.k==='twist')lgAdd('뒤틀린 거울: 공격이 되돌아감');
- else if(f.k==='doll')lgAdd(`저주받은 인형: ${lgNm(f.i)} → ${lgNm(f.w)}`);
- else if(f.k==='steal')lgAdd(`${lgNm(f.i)}: 돈 ${f.v} 빼앗김`)}
+ else if(f.k==='flee')lgAdd(`${f.v} 떠남`);
+ else if(f.k==='ko')lgAdd(`${lgNm(f.i)} 탈락`)}
 const PH={},PB={};function pendFx(f,sg){const k=f.i;if(f.k==='hit'){PH[k]=(PH[k]||0)+sg*(f.v||0);PB[k]=(PB[k]||0)+sg*(f.w||0)}else if(f.k==='poi')PH[k]=(PH[k]||0)+sg*(f.v||0);else if(f.k==='heal')PH[k]=(PH[k]||0)-sg*(f.v||0);else if(f.k==='blk')PB[k]=(PB[k]||0)-sg*(f.v||0)}
 function dispE(k){const E=ent(S,k);if(!E)return E;return Object.assign({},E,{hp:Math.max(0,Math.min(E.mh,E.hp+(PH[k]||0))),blk:Math.max(0,E.blk+(PB[k]||0))})}
 // 상점 안에서 일어나는 구매·유물·제거는 상점 창에 바로 보이니 애니메이션으로 재생하지 않음
 const SHOPFX=['buy','relic','rm'];
 function newFx(){return !!(S&&S.fx.length&&S.fx[S.fx.length-1].id>lastFx&&S.fx.some(f=>f.id>lastFx&&!SHOPFX.includes(f.k)))}
-function runFx(){if(!S||passing)return;for(const f of S.fx)if(f.id>lastFx){lastFx=f.id;if(SHOPFX.includes(f.k))continue;fq.push(f);pendFx(f,1)}if(!ft)nextFx()}
-let shownTurn=-9;function nextFx(){const f=fq.shift();if(!f){ft=null;checkOver();if(S)render();return}showFx(f);ft=setTimeout(nextFx,(f.k==='card'?(f.i===curMe()?450:800):f.k==='res'?900:f.k==='turn'?420:f.k==='ko'?900:f.k==='shop'?1000:150)/FF)}
+const FXD=f=>f.k==='res'?900:f.k==='ko'?900:f.k==='shop'?1000:f.k==='round'?(f.v>1?650:500):f.k==='phase'?600:f.k==='settle'?700:(f.k==='mon'||f.k==='mko')?800:f.k==='fog'?350:f.k==='hit'?150:(f.k==='card'||f.k==='int'||f.k==='blk')?(settling?150:60):100;
+function runFx(){if(!S||passing)return;let ns=false;for(const f of S.fx)if(f.id>lastFx){lastFx=f.id;if(SHOPFX.includes(f.k))continue;if(f.k==='settle')ns=true;fq.push(f);pendFx(f,1)}
+ if(ns){settling=true;GI=prevIt?prevIt.slice():[]}
+ if(fq.length){const tot=fq.reduce((a,f)=>a+FXD(f),0);FXS=Math.max(1,tot/12000)}
+ if(!ft)nextFx()}
+function nextFx(){const f=fq.shift();if(!f){ft=null;settling=false;GI=null;FXS=1;checkOver();tryPass();if(S)render();return}showFx(f);ft=setTimeout(nextFx,FXD(f)/FXS/FF)}
 function pel(i){return document.querySelector(`[data-pi="${i}"]`)}
 function floatAt(i,t,cl){const el=pel(i);const w=el&&el.querySelector('.pw');if(!w)return;const s=document.createElement('span');s.className='fl '+cl;s.textContent=t;w.appendChild(s);setTimeout(()=>s.remove(),1200)}
 function shake(i){const el=pel(i);if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
@@ -888,33 +962,29 @@ function showFx(f){const me=curMe();try{logFx(f)}catch(e){}if(['hit','poi','heal
  if(f.k==='hit'){if(f.v>0){floatAt(f.i,'-'+f.v,'dmg');shake(f.i);sfx('hit')}else if(f.w>0){floatAt(f.i,'막음 '+f.w,'bd');sfx('blk')}}
  else if(f.k==='blk'){floatAt(f.i,'+'+f.v+' 방어','blk');sfx('blk')}
  else if(f.k==='poi'){floatAt(f.i,'-'+f.v+' 독','poi');shake(f.i);sfx('poi')}
+ else if(f.k==='fog'){floatAt(f.i,'-'+f.v+' 독안개','poi');shake(f.i);sfx('poi')}
  else if(f.k==='heal'){floatAt(f.i,'+'+f.v,'heal')}
- else if(f.k==='st'){floatAt(f.i,f.v==='sd'?'서든데스':`${LAB[f.v]||''} ${f.w>0?'+':''}${f.w}`,'st')}
- else if(f.k==='card'&&f.i!==me){const c=K[f.v];if(!c)return;const r=$('#reveal');const cap=f.w>=0||f.w===MT?`${S.p[f.i].nm} → ${f.w===me?'나':entNm(f.w)}${c.t==='a'&&f.w!==MT?' (예고)':''}`:S.p[f.i].nm;r.innerHTML=`<div class="card h${c.h}">${cardInner(f.v)}</div><span class="cap"></span>`;r.querySelector('.cap').textContent=cap;r.classList.remove('on');void r.offsetWidth;r.classList.add('on');sfx('play')}
- else if(f.k==='int'){floatAt(f.i,f.w===MT?'몬스터가 노림':'⚔ 공격 예고','st');sfx('blk')}
- else if(f.k==='res'){const r=$('#reveal');const code=String(f.v||'');const c=K[code];const inner=c?cardInner(code):`<span class="cost">!</span><span class="cn">${esc(code.replace(/^@/,'')||'공격')}</span><span class="art" style="font-size:40px;display:grid;place-items:center">${S.m?S.m.ic:''}</span><span class="ty">몬스터</span><span class="tx">몬스터의 공격</span>`;r.innerHTML=`<div class="card h${c?c.h:'N'}">${inner}</div><span class="cap"></span>`;r.querySelector('.cap').textContent=`${entNm(f.w)}의 공격 → ${f.i===me?'나':entNm(f.i)}`;r.classList.remove('on');void r.offsetWidth;r.classList.add('on');sfx('play')}
+ else if(f.k==='st'){floatAt(f.i,`${LAB[f.v]||''} ${f.w>0?'+':''}${f.w}`,'st')}
+ else if(f.k==='card'){if(f.i!==me)sfx('play')}
+ else if(f.k==='int'){if(f.i>=0||f.i===MT){floatAt(f.i,f.w===MT?'몬스터가 노림':'⚔ 공격 예고','st');sfx('blk')}}
+ else if(f.k==='cancel'){floatAt(f.i,'예고 취소','st')}
+ else if(f.k==='bump'){if(f.v===me)toast('자리에서 밀렸어요 — 카드와 에너지가 돌아왔어요');else floatAt(f.i,'자리 밀림','st')}
+ else if(f.k==='round'){banner('라운드 '+f.v);if(f.v>1)sfx('turn')}
+ else if(f.k==='phase'){banner('대응 단계');sfx('turn')}
+ else if(f.k==='settle'){banner('정산')}
+ else if(f.k==='res'){if(GI){const j=GI.findIndex(x=>x.a===f.w&&(x.a===MT?('@'+x.lab)===String(f.v)&&x.t===f.i:x.code===f.v&&(x.aoe?f.i<0:x.t===f.i)));if(j>=0){GI.splice(j,1);render()}}
+  const r=$('#reveal');const code=String(f.v||'');const c=K[code];const inner=c?cardInner(code):`<span class="cost">!</span><span class="cn">${esc(code.replace(/^@/,'')||'공격')}</span><span class="art" style="font-size:40px;display:grid;place-items:center">${S.m?esc(S.m.ic):''}</span><span class="ty">몬스터</span><span class="tx">몬스터의 공격</span>`;r.innerHTML=`<div class="card h${c?c.h:'N'}">${inner}</div><span class="cap"></span>`;r.querySelector('.cap').textContent=`${entNm(f.w)}의 공격 → ${f.i<0&&f.i!==MT?'모두':f.i===me?'나':entNm(f.i)}`;r.classList.remove('on');void r.offsetWidth;r.classList.add('on');sfx('play')}
  else if(f.k==='mko'){banner(f.v+' 처치!'+(f.w>=0?' · '+entNm(f.w):''));sfx('win')}
  else if(f.k==='mon'){banner('몬스터 등장: '+f.v)}
- else if(f.k==='item'){floatAt(f.i,(f.w===undefined?'+ ':'')+((ITEM[f.v]||{}).n||'물약'),'heal')}
- else if(f.k==='split'){banner('슬라임 분열!')}
- else if(f.k==='flee'){banner(f.v+' 도망!'+(f.w?' (돈 '+f.w+' 들고)':''))}
- else if(f.k==='steal'){floatAt(f.i,'-'+f.v+' 💰','dmg')}
- else if(f.k==='twist'){banner('뒤틀린 거울! 공격이 되돌아감')}
- else if(f.k==='doll'){banner('저주받은 인형: 공격이 '+entNm(f.w)+'에게 넘어감')}
+ else if(f.k==='flee'){banner(f.v+' 떠남')}
  else if(f.k==='relic'){floatAt(f.i,'유물: '+((RELIC[f.v]||{}).n||''),'heal')}
  else if(f.k==='coin'){banner(f.v?'동전: 앞면!':'동전: 뒷면…')}
- else if(f.k==='confuse'){banner('혼란 가루: '+entNm(f.i)+'의 공격 '+f.v+'개가 흩어짐')}
- else if(f.k==='delay'){floatAt(f.i,'예고 '+f.v+'개 미룸','st')}
- else if(f.k==='reflect'){banner('반사 결계! '+entNm(f.w)+'에게 되돌림')}
  else if(f.k==='eth'){if(f.i===me)floatAt(f.i,(K[f.v]||{}).n+' 사라짐','st')}
  else if(f.k==='disc'){if(f.i===me)banner('버림: '+(K[f.v]?K[f.v].n:''));else floatAt(f.i,'버림','st')}
  else if(f.k==='rw'){if(f.i===me)banner('처치 보상: 카드 고르기')}
  else if(f.k==='gold'){floatAt(f.i,'+'+f.v+' 💰','heal')}
- else if(f.k==='bty'){floatAt(f.i,'현상금!','st')}
  else if(f.k==='shop'){banner('상점 열림')}
- else if(f.k==='turn'){shownTurn=f.i;render();banner(f.i===me?'내 턴':S.p[f.i].nm+' 차례');sfx('turn')}
  else if(f.k==='ko'){banner((f.i===me?'나':S.p[f.i].nm)+' 탈락!',1);sfx('lose')}}
-// 판 끝 결과: 칭호 + 통계 표
 function renderStats(order){const st=S.st;if(!Array.isArray(st)||st.length!==S.p.length){$('#awards').innerHTML='';$('#ostat').innerHTML='';$('#rank').hidden=false;$('#over .box').classList.add('nostat');return}
  $('#rank').hidden=true;$('#over .box').classList.remove('nostat');const g=(k,f)=>+((st[k]||{})[f])||0;const nm=k=>esc(S.p[k].nm);
  const best=(f,lab,ic,unit)=>{let b=-1,v=0;for(let k=0;k<st.length;k++){const x=g(k,f);if(x>v){v=x;b=k}}return b<0?'':`<div class="aw"><div class="awi">${ic}</div><div class="awl">${lab}</div><div class="awn">${nm(b)}</div><div class="awv">${v}${unit}</div></div>`};
@@ -922,73 +992,88 @@ function renderStats(order){const st=S.st;if(!Array.isArray(st)||st.length!==S.p
  const topc=k=>{const tp=(st[k]||{}).top||{};let bc='',bn=0;for(const c in tp)if(tp[c]>bn&&K[c]){bn=tp[c];bc=c}return bc?esc(K[bc].n)+' ×'+bn:'-'};
  $('#ostat').innerHTML='<tr><th>순위</th><th>이름</th><th>준 피해</th><th>막은 피해</th><th>받은 피해</th><th>처치</th><th>몬스터</th><th>번 돈</th><th>낸 카드</th><th>많이 쓴 카드</th></tr>'+
   order.map((k,r)=>`<tr${k===curMe()?' class="me"':''}><td>${r+1}</td><td>${nm(k)} <span class="ohero">${HERO[S.p[k].hero].n}</span></td><td>${g(k,'d')}</td><td>${g(k,'b')}</td><td>${g(k,'tk')}</td><td>${g(k,'k')}</td><td>${g(k,'m')}</td><td>${g(k,'g')}</td><td>${g(k,'c')}</td><td>${topc(k)}</td></tr>`).join('')}
-function checkOver(){if(!S||S.win==null||overShown)return;overShown=true;setTimeout(()=>{const me=curMe(),W=S.p[S.win];const humans=S.p.filter(p=>!p.ai).length;
- $('#overT').textContent=S.win===me&&!(mode==='local'&&humans>1)?'승리!':W.nm+' 승리';
- $('#overS').textContent=`${S.round}라운드 · ${HERO[W.hero].n}`;
- const order=[S.win,...S.out.slice().reverse().filter(k=>k!==S.win)];$('#rank').innerHTML=order.map((k,r)=>`<li><b>${r+1}위</b><span></span></li>`).join('');
- [...$('#rank').children].forEach((li,r)=>li.lastChild.textContent=S.p[order[r]].nm+' · '+HERO[S.p[order[r]].hero].n);
+function checkOver(){if(!S||S.win==null||overShown)return;overShown=true;setTimeout(()=>{const me=curMe();const ws=S.wins&&S.wins.length?S.wins:[S.win];const humans=S.p.filter(p=>!p.ai).length;const co=ws.length>1;
+ const meWin=ws.includes(me)&&!(mode==='local'&&humans>1);
+ $('#overT').textContent=meWin?(co?'공동 승리!':'승리!'):(co?'공동 승리':S.p[ws[0]].nm+' 승리');
+ $('#overS').textContent=`${S.round}라운드 · ${ws.map(k=>S.p[k].nm+' ('+HERO[S.p[k].hero].n+')').join(', ')}${co?' — 체력이 똑같이 남았어요':''}`;
+ const order=[...ws,...S.out.slice().reverse().filter(k=>!ws.includes(k))];$('#rank').innerHTML=order.map((k,r)=>`<li><b>${ws.includes(k)?1:r-ws.length+2}위</b><span></span></li>`).join('');
+ [...$('#rank').children].forEach((li,r)=>li.lastChild.textContent=S.p[order[r]].nm+' · '+HERO[S.p[order[r]].hero].n+(ws.includes(order[r])&&co?' (공동)':''));
  renderStats(order);
  const ab=$('#againB');ab.disabled=mode==='net'&&!net.host;ab.textContent=mode==='net'&&!net.host?'방장이 재대결을 열면 시작':'재대결';
- $('#over').hidden=false;sfx(S.win===me?'win':'lose')},700)}
+ $('#over').hidden=false;sfx(meWin||(ws.includes(me)&&mode!=='local')?'win':'lose')},700)}
 function flyCard(b){const r=b.getBoundingClientRect(),a=$('.arena').getBoundingClientRect();const c=b.cloneNode(true);c.classList.add('fly');Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',transform:'none',animation:'none'});document.body.appendChild(c);
  const dx=a.left+a.width/2-r.left-r.width/2,dy=a.top+a.height/2-r.top-r.height/2;
  const an=c.animate?c.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(1.25)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy-30}px) scale(.9)`,opacity:0}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'}):null;
  if(an)an.onfinish=()=>c.remove();else c.remove();sfx('play')}
 
 /* ---------- actions ---------- */
-const TURN_MS=45000,SHOP_MS=60000,FX_PAD=3000;const TD={key:'',dl:0};let GDL=0;
+const ATK_MS=35000,RSP_MS=25000,SHOP_MS=60000;const TD={key:'',dl:0};let GDL=0;
 function timerOn(){return mode==='net'&&net&&S&&S.win==null&&net.phase==='battle'}
 setInterval(()=>{if(!timerOn()){$('#tmr').hidden=true;return}
- // 방장: 시간 재기
- if(net.host){const key=S.shopPh?'s'+S.round:'t'+S.round+'-'+S.turn;
-  if(key!==TD.key){TD.key=key;TD.dl=Date.now()+(S.shopPh?SHOP_MS:TURN_MS)+FX_PAD;afterChange()}
-  else if(Date.now()>TD.dl){let ch=false;
-   if(S.shopPh){for(let k=0;k<S.p.length;k++){const P=S.p[k];if(P.so&&!P.ai&&!P.dead){shopDone(S,k);ch=true}}}
-   else{const i=S.turn,P=S.p[i];if(P&&!P.ai&&!P.dead){let g=0;while(P.pd>0&&P.hd.length&&g++<10)applyAct(S,i,{t:'q',u:P.hd[0]});if(P.rw)takeRw(S,i,0);if(endT(S,i)){toast(P.nm+' 시간 초과');ch=true}}}
-   if(ch){TD.key='';afterChange()}}}
- // 남은 시간 표시
- const P=S.p[S.turn];const show=S.shopPh||(P&&!P.ai&&!P.dead);const dl=net.host?TD.dl:GDL;const left=Math.ceil((dl-Date.now())/1000);const el=$('#tmr');
- if(!show||!dl||left>99){el.hidden=true;return}el.hidden=false;el.textContent='⏱ '+Math.max(0,left);el.classList.toggle('low',left<=10)},500);
-function afterChange(){if(mode==='net'&&net.host)pushSt();
- if(mode==='local'&&S.win==null){if(S.shopPh){const k=S.p.findIndex(Q=>Q.so&&!Q.ai&&!Q.dead);if(k>=0&&k!==viewer){passing=true;passTo=k}}else{const cur=S.p[S.turn];if(!cur.ai&&S.turn!==viewer){passing=true;passTo=S.turn}}}
- if(!passing)runFx();render();aiKick()}
-function doAct(t,u){if(!S||S.win!=null||passing||pending)return;const me=curMe();if((S.turn!==me&&!S.shopPh)||S.p[me].dead)return;const P=S.p[me];if(S.shopPh){if(!['b','l','r','d','x'].includes(t)||!P.so||!(fq.length===0&&!ft&&!newFx()))return}else if(!((fq.length===0&&!ft&&!newFx())||shownTurn===me))return;
- const a={t,u,tg:tgt};
- if(mode==='net'&&!net.host){net.actN++;net.acts=[...net.acts,{n:net.actN,rd:net.rd,t,u,tg:tgt}].slice(-6);net.T.set({acts:net.acts});pending=true;clearTimeout(doAct.t);doAct.t=setTimeout(()=>{pending=false;render()},5000);const el=document.querySelector(`#hand [data-u="${u}"]`);if(t==='p'&&el)el.classList.add('pend');render();return}
- if(applyAct(S,me,a))afterChange()}
+ if(net.host){const key=S.ph==='shop'?'s'+S.round:inPh()?'p'+S.round+S.ph:'x';
+  if(key!==TD.key){TD.key=key;TD.dl=key==='x'?0:Date.now()+(S.ph==='shop'?SHOP_MS:S.ph==='atk'?ATK_MS:RSP_MS)+(S.ph==='atk'&&S.round>1?5000:1000);afterChange()}
+  else if(TD.dl&&Date.now()>TD.dl){if(forceNext(S)){toast('시간 초과: 다음으로');TD.key='';afterChange()}else TD.dl=0}
+  else if(S.ph==='atk'&&TD.dl&&!S.lock5&&TD.dl-Date.now()<=5000){S.lock5=true;S.seq++;afterChange()}}
+ const dl=net.host?TD.dl:GDL;const left=Math.ceil((dl-Date.now())/1000);const el=$('#tmr');
+ if(!dl||!(inPh()||S.ph==='shop')||left>99){el.hidden=true;return}el.hidden=false;el.textContent='⏱ '+Math.max(0,left);el.classList.toggle('low',left<=5)},500);
+// 같은 화면에서 여러 사람이 할 때: 지금 화면을 볼 사람 (없으면 -1)
+function nextViewer(){if(!S||S.win!=null)return -1;const hs=[];S.p.forEach((P,k)=>{if(!P.ai&&!P.dead)hs.push(k)});if(!hs.length)return -1;
+ if(S.ph==='shop'){if(hs.includes(viewer)&&S.p[viewer].so)return viewer;const k=hs.find(k=>S.p[k].so);return k==null?-1:k}
+ const rw=hs.find(k=>S.p[k].rw);if(rw!=null)return rw;
+ if(!inPh())return -1;
+ if(hs.includes(viewer)&&!S.p[viewer].done)return viewer;
+ const nx=S.ord.find(k=>hs.includes(k)&&!S.p[k].done);return nx==null?-1:nx}
+function tryPass(){if(mode!=='local'||passing||!S||S.win!=null)return;if(busy()||fq.length||ft)return;const nv=nextViewer();if(nv>=0&&nv!==viewer){passing=true;passTo=nv;render()}}
+function afterChange(){if(mode==='net'&&net.host)pushSt();runFx();tryPass();render();aiKick()}
+// 카드 내기 (클릭·끌어놓기·숫자키 공통). 전염처럼 대상 둘이 필요하면 두 번째를 따로 고름
+function playCard(u,k){const me=curMe(),P=S.p[me],c=P&&K[P.cards[u]];if(!c)return false;if(k!=null&&k!==-1)tgt=k;
+ if(needT(c)){fixTgt();const t=tgt;if(t!==MT&&t>=0&&!seatFree(S,me,t)){toast(S.lock5?'마지막 5초에는 자리가 가득 찬 대상에게 새로 걸 수 없어요':'그 사람은 공격자 2명이 꽉 찼어요 (순번이 더 빠른 사람만 밀어낼 수 있어요)');return false}
+  if(c.two&&t>=0){sel2={u,tg:t};toast('두 번째 대상을 골라요 (독을 옮겨 줄 사람)');render();return 'two'}}
+ doAct('p',u);return true}
+function toggleDone(){const P=S&&S.p[curMe()];if(!P)return;doAct('e',null,{un:P.done?1:0})}
+function doAct(t,u,ex){if(!S||S.win!=null||passing||pending)return;const me=curMe(),P=S.p[me];if(!P||P.dead||busy())return;
+ if(S.ph==='shop'){if(!['b','l','r','d'].includes(t)||!P.so)return}else if(!inPh()||P.so)return;
+ const a=Object.assign({t,u,tg:tgt},ex||{});
+ if(mode==='net'&&!net.host){net.actN++;net.acts=[...net.acts,{n:net.actN,rd:net.rd,t,u,tg:a.tg,tg2:a.tg2,un:a.un,ph:S.ph,rn:S.round}].slice(-6);net.T.set({acts:net.acts});pending=true;clearTimeout(doAct.t);doAct.t=setTimeout(()=>{pending=false;render()},5000);const el=document.querySelector(`#hand [data-u="${u}"]`);if(t==='p'&&el)el.classList.add('pend');render();return}
+ if(applyAct(S,me,a))afterChange();else if(t==='p'){toast('지금은 쓸 수 없어요');render()}}
 let drag=null,dragged=false;
 const aim=document.createElementNS('http://www.w3.org/2000/svg','svg');aim.id='aim';aim.style.display='none';aim.innerHTML='<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f2c35e"/></marker></defs><path id="aimP" fill="none" stroke="#f2c35e" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12" marker-end="url(#ah)"/>';document.body.appendChild(aim);
 function dropAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('.opp')}
 $('#hand').addEventListener('pointerdown',e=>{const b=e.target.closest('.card');if(!b||e.button!==0||Date.now()<handLock||(S&&S.p[curMe()]&&S.p[curMe()].pd>0)||!b.classList.contains('can')||pending||b.classList.contains('gone'))return;const r=b.getBoundingClientRect();drag={b,u:+b.dataset.u,x0:e.clientX,y0:e.clientY,ox:r.left+r.width/2,oy:r.top+r.height/3,on:false,g:null,over:null,c:K[S.p[curMe()].cards[+b.dataset.u]],nt:needT(K[S.p[curMe()].cards[+b.dataset.u]])};dragged=false});
+const dropOk=k=>targetsFor(S,curMe(),drag.c).includes(k)&&drag.nt&&(k===MT||seatFree(S,curMe(),k));
 addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.on=true;dragged=true;sfxInit();const g=drag.b.cloneNode(true);g.classList.add('dghost');g.style.width=drag.b.offsetWidth+'px';document.body.appendChild(g);drag.g=g;drag.b.classList.add('drag');document.body.classList.add('dragging')}
  drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
- const o=dropAt(e.clientX,e.clientY);if(o!==drag.over){if(drag.over)drag.over.classList.remove('drop','nodrop');drag.over=o;if(o){const k=+o.dataset.pi;o.classList.add(targetsFor(S,curMe(),drag.c).includes(k)&&drag.nt?'drop':'nodrop')}$('.arena').classList.toggle('dropok',!drag.nt&&e.clientY<$('#hand').getBoundingClientRect().top-90);drag.g.classList.toggle('small',!!(o&&drag.nt&&targetsFor(S,curMe(),drag.c).includes(+o.dataset.pi)))}});
+ const o=dropAt(e.clientX,e.clientY);if(o!==drag.over){if(drag.over)drag.over.classList.remove('drop','nodrop');drag.over=o;if(o){const k=+o.dataset.pi;o.classList.add(dropOk(k)?'drop':'nodrop')}$('.arena').classList.toggle('dropok',!drag.nt&&e.clientY<$('#hand').getBoundingClientRect().top-90);drag.g.classList.toggle('small',!!(o&&dropOk(+o.dataset.pi)))}});
 function endDrag(e,cancel){if(!drag)return;const d=drag;drag=null;$('.arena').classList.remove('dropok');aim.style.display='none';$('#aimP').removeAttribute('d');document.body.classList.remove('dragging');if(d.over)d.over.classList.remove('drop','nodrop');if(!d.on)return;
  const fail=()=>{d.b.classList.remove('drag');const g=d.g,r=d.b.getBoundingClientRect();if(g.animate){g.animate([{left:g.style.left,top:g.style.top},{left:r.left+r.width/2+'px',top:r.top+r.height*.6+'px'}],{duration:180}).onfinish=()=>g.remove()}else g.remove()};
  if(cancel)return fail();
- const o=dropAt(e.clientX,e.clientY),handTop=$('#hand').getBoundingClientRect().top;
- if(d.nt){if(!o)return fail();const k=+o.dataset.pi;if(!targetsFor(S,curMe(),d.c).includes(k)){const lb=k>=0?lockedBy(S,k,curMe()):-1;toast(lb>=0?entNm(k)+'에게는 '+entNm(lb)+'의 공격이 걸려 있어요':'지금은 지정할 수 없어요');return fail()}tgt=k}
+ const o=dropAt(e.clientX,e.clientY),handTop=$('#hand').getBoundingClientRect().top;let k=-1;
+ if(d.nt){if(!o)return fail();k=+o.dataset.pi;if(!targetsFor(S,curMe(),d.c).includes(k)){toast('지금은 지정할 수 없어요');return fail()}
+  if(k!==MT&&!seatFree(S,curMe(),k)){toast(S.lock5?'마지막 5초에는 자리가 가득 찬 대상에게 새로 걸 수 없어요':'그 사람은 공격자 2명이 꽉 찼어요 (순번이 더 빠른 사람만 밀어낼 수 있어요)');return fail()}}
  else if(e.clientY>handTop-90)return fail();
  d.g.classList.remove('dghost','small');d.g.classList.add('fly');const gr=d.g.getBoundingClientRect();Object.assign(d.g.style,{left:gr.left+'px',top:gr.top+'px',transform:'none'});
  const tr=(o||$('.arena')).getBoundingClientRect();const an=d.g.animate?d.g.animate([{transform:'none',opacity:1},{transform:`translate(${tr.left+tr.width/2-gr.left-gr.width/2}px,${tr.top+tr.height/2-gr.top-gr.height/2}px) scale(.4)`,opacity:0}],{duration:260,easing:'ease-in'}):null;if(an)an.onfinish=()=>d.g.remove();else d.g.remove();
- sfx('play');handLock=Date.now()+HLOCK;doAct('p',d.u)}
+ sfx('play');handLock=Date.now()+HLOCK;playCard(d.u,d.nt?k:null)}
 addEventListener('pointerup',e=>endDrag(e,false));addEventListener('pointercancel',e=>endDrag(e,true));
 $('#hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;if(dragged){dragged=false;return}if(Date.now()<handLock)return;sfxInit();
  if(!b.classList.contains('can')){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}
  if(!HOVER&&!b.classList.contains('sel')){document.querySelectorAll('#hand .sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');return}
- if(pending||b.classList.contains('gone'))return;const P0=S&&S.p[curMe()];if(P0&&P0.pd>0){handLock=Date.now()+HLOCK;doAct('q',+b.dataset.u);return}const c0=P0&&K[P0.cards[+b.dataset.u]];if(!P0||!c0||!canPlay(P0,c0,S,curMe(),+b.dataset.u)){b.classList.add('nope');return}b.classList.add('gone');flyCard(b);handLock=Date.now()+HLOCK;doAct('p',+b.dataset.u)});
-$('#endb').addEventListener('click',()=>{sfxInit();doAct('e')});
-addEventListener('keydown',e=>{if($('#battle').hidden||e.target.tagName==='INPUT')return;if(e.key==='e'||e.key==='E')doAct('e');if(e.key==='Tab'&&S&&!e.shiftKey&&others(S,curMe()).length>1){e.preventDefault();const os=anyTargets(S,curMe());tgt=os[(os.indexOf(tgt)+1)%os.length];render()}const n=+e.key;if(n>=1&&n<=9&&Date.now()>=handLock){const b=document.querySelectorAll('#hand .card')[n-1];if(b&&b.classList.contains('can')){handLock=Date.now()+HLOCK;flyCard(b);doAct('p',+b.dataset.u)}}});
-let passTo=-1;$('#passB').addEventListener('click',()=>{passing=false;viewer=S.shopPh&&passTo>=0?passTo:S.turn;tgt=-1;render();runFx();aiKick()});
+ if(pending||b.classList.contains('gone'))return;const P0=S&&S.p[curMe()];if(P0&&P0.pd>0){handLock=Date.now()+HLOCK;doAct('q',+b.dataset.u);return}const c0=P0&&K[P0.cards[+b.dataset.u]];if(!P0||!c0||!canPlay(P0,c0,S,curMe(),+b.dataset.u)){b.classList.add('nope');return}handLock=Date.now()+HLOCK;const r=playCard(+b.dataset.u);if(r===true){b.classList.add('gone');flyCard(b)}});
+$('#endb').addEventListener('click',()=>{sfxInit();toggleDone()});
+addEventListener('keydown',e=>{if($('#battle').hidden||e.target.tagName==='INPUT')return;if(e.key==='Escape'&&sel2){sel2=null;render();return}if(e.key==='e'||e.key==='E')toggleDone();if(e.key==='Tab'&&S&&!e.shiftKey&&others(S,curMe()).length>1){e.preventDefault();const os=anyTargets(S,curMe());tgt=os[(os.indexOf(tgt)+1)%os.length];render()}const n=+e.key;if(n>=1&&n<=9&&Date.now()>=handLock){const b=document.querySelectorAll('#hand .card')[n-1];if(b&&b.classList.contains('can')){handLock=Date.now()+HLOCK;const r=playCard(+b.dataset.u);if(r===true)flyCard(b)}}});
+let passTo=-1;$('#passB').addEventListener('click',()=>{passing=false;viewer=passTo>=0?passTo:viewer;tgt=-1;sel2=null;render();runFx();aiKick()});
 $('#mpiles').addEventListener('click',e=>{const b=e.target.closest('[data-pile]');if(!b||!S)return;const P=S.p[curMe()];const k=b.dataset.pile;const cnt={};P[k].forEach(u=>{const c=P.cards[u];cnt[c]=(cnt[c]||0)+1});
  $('#pileT').textContent={dr:'뽑을 덱 (순서 비공개)',ds:'버린 카드',ex:'소멸한 카드'}[k];
  $('#pileL').innerHTML=Object.entries(cnt).sort().map(([c,n])=>`<span class="dchip h${K[c].h}">${K[c].n}${n>1?' ×'+n:''}</span>`).join('')||'<p>비어 있음</p>';$('#pileM').hidden=false});
 $('#pileX').addEventListener('click',()=>$('#pileM').hidden=true);
-function enterBattle(){show('battle');lastFx=0;fq=[];LG.length=0;LC=null;lgDraw();for(const k in PH)delete PH[k];for(const k in PB)delete PB[k];clearTimeout(ft);ft=null;overShown=false;pending=false;tgt=-1;$('#over').hidden=true;render();if(!passing)runFx();aiKick()}
+function enterBattle(){show('battle');lastFx=0;fq=[];LG.length=0;LC=null;lgDraw();for(const k in PH)delete PH[k];for(const k in PB)delete PB[k];clearTimeout(ft);ft=null;GI=null;settling=false;prevIt=null;sel2=null;passWant=null;FXS=1;TD.key='';TD.dl=0;overShown=false;pending=false;tgt=-1;$('#over').hidden=true;render();runFx();aiKick()}
 
+// AI: 사람과 같은 시간대에, 순번 순서대로 한 번에 한 행동씩
 let aiT=null;
-function aiKick(){clearTimeout(aiT);if(!S||S.win!=null||S.shopPh||passing||!S.p[S.turn].ai)return;if(mode==='net'&&!net.host)return;aiT=setTimeout(aiStep,(fq.length?700+fq.length*110:750)/(mode==='net'?1:FF))}
-function aiStep(){if(!S||S.win!=null||!S.p[S.turn].ai||(mode==='net'&&!net.host))return;const i=S.turn;const a=aiPick(S)||{t:'e'};if(!applyAct(S,i,a)){if(S.p[i].so)shopDone(S,i);else endT(S,i)}afterChange()}
+function aiKick(){clearTimeout(aiT);if(!S||S.win!=null||passing||!inPh())return;if(mode==='net'&&!net.host)return;if(!S.p.some(P=>P.ai&&!P.dead&&!P.done))return;aiT=setTimeout(aiStep,(350+Math.random()*550)/(mode==='net'?1:FF))}
+function aiStep(){if(!S||S.win!=null||passing||!inPh()||(mode==='net'&&!net.host))return;if(busy()||fq.length||ft){aiT=setTimeout(aiStep,300);return}
+ const cand=S.ord.filter(k=>{const P=S.p[k];return P.ai&&!P.dead&&!P.done});if(!cand.length)return;const i=cand[(S.rr=(S.rr||0)+1)%cand.length];
+ const a=aiPick(S,i)||{t:'e'};if(!applyAct(S,i,a)&&!applyAct(S,i,{t:'e'})){S.p[i].pd=0;S.p[i].done=true;advance(S);S.seq++}afterChange()}
 
 /* ---------- offline ---------- */
 function setupDraw(){$('#hV').textContent=offCfg.h;$('#aV').textContent=offCfg.a;const tot=offCfg.h+offCfg.a;$('#totV').textContent=`총 ${tot}명 (2~8명)`;$('#goB').disabled=tot<2}
@@ -998,23 +1083,25 @@ $('#goB').addEventListener('click',()=>offlineStart(offCfg.h,offCfg.a));
 function offlineStart(h,a){mode='local';DUO=h+a===2;const decks=[];let k=0;
  const next=()=>{if(k<h){const name=k===0?nm():'플레이어 '+(k+1);const go=()=>startDraft(name,d=>{decks.push(d);k++;next()});if(h>1&&k>0)passScreen(name+' 드래프트',go);else go();return}
   for(let j=0;j<a;j++)decks.push(aiDeck('AI '+(j+1)));
-  S=newGame(decks,0);const cur=S.p[S.turn];viewer=cur.ai?0:S.turn;passing=h>1&&!cur.ai;enterBattle()};
+  S=newGame(decks,0);viewer=-1;const nv=nextViewer();viewer=nv>=0?nv:0;passing=h>1;passTo=viewer;enterBattle()};
  next()}
 $('#againB').addEventListener('click',()=>{$('#over').hidden=true;S=null;if(mode==='local')offlineStart(offCfg.h,offCfg.a);else if(mode==='net'&&net.host)netStart()});
-function goHome(){clearTimeout(aiT);if(net){if(net.T)net.T.close();net=null}S=null;D=null;passing=false;mode=null;['over','pass','pileM'].forEach(x=>$('#'+x).hidden=true);show('home')}
+function goHome(){clearTimeout(aiT);GI=null;settling=false;sel2=null;passWant=null;if(net){if(net.T)net.T.close();net=null}S=null;D=null;passing=false;mode=null;['over','pass','pileM'].forEach(x=>$('#'+x).hidden=true);show('home')}
 $('#homeB').addEventListener('click',goHome);$('#bhome').addEventListener('click',goHome);
 document.querySelectorAll('.back').forEach(b=>b.addEventListener('click',goHome));
 
 /* ---------- online: claude.ai에선 room, 그 밖(런처)에선 PeerJS. 둘 다 "내 상태 공개" 방식 ---------- */
-const PF=['nm','hero','ai','dead','tg','hp','mh','blk','en','str','vul','weak','poi','thorns','ven','ward','enMod','atk'];
+const PF=['nm','hero','ai','dead','tg','hp','mh','blk','en','str','vul','weak','poi','thorns','ven','ward','enMod','atk','done'];
 const u2c=a=>a.map(u=>String.fromCharCode(48+u)).join(''),c2u=s=>[...String(s||'')].map(ch=>ch.charCodeAt(0)-48);
-function pack(S){return{tdl:(net&&net.host&&TD.dl)?Math.max(0,TD.dl-Date.now()):undefined,rd:S.rd,sq:S.seq,fn:S.fxn,r:S.round,w:S.win,f:S.first,t:S.turn,a:S.ack,o:S.out,x:S.fx.slice(-12).map(f=>[f.id,f.k,f.i,f.v,f.w]),
- stt:S.win!=null?S.st:undefined,m:S.m,it:S.it,b:S.bty,sp:[S.shopPh?1:0,S.shopNext,S.shopR],p:S.p.map(P=>[...PF.map(k=>typeof P[k]==='boolean'?+P[k]:P[k]),P.cards.join(''),u2c(P.dr),u2c(P.hd),u2c(P.ds),u2c(P.ex),P.hb,[P.g,P.it,P.rl,P.so?1:0,P.shop,P.rmN,0,P.rw,P.pd||0,P.gw||{},P.fort||0,P.rage||0,P.chg||0,P.amp||0,P.foc||0,P.brand||{},P.leak||0,P.nb||0]])}}
-function unpack(z){if(z.tdl!=null)GDL=Date.now()+z.tdl;const S={v:2,rd:z.rd,seq:z.sq,fxn:z.fn,round:z.r,win:z.w,first:z.f,turn:z.t,ack:z.a,out:z.o,fx:z.x.map(f=>({id:f[0],k:f[1],i:f[2],v:f[3],w:f[4]})),
- p:z.p.map(a=>{const P={};PF.forEach((k,j)=>P[k]=a[j]);P.ai=!!P.ai;P.dead=!!P.dead;P.nm=String(P.nm||'?').slice(0,10);if(!HERO[P.hero])P.hero='W';P.cards=(String(a[18]||'').match(/../g)||[]).map(c=>K[c]?c:'wd');P.dr=c2u(a[19]);P.hd=c2u(a[20]);P.ds=c2u(a[21]);P.ex=c2u(a[22]);P.hb=Array.isArray(a[23])?a[23]:[];const e=Array.isArray(a[24])?a[24]:[];P.g=+e[0]||0;P.it=(Array.isArray(e[1])?e[1]:[]).filter(x=>ITEM[x]);P.rl=(Array.isArray(e[2])?e[2]:[]).filter(x=>RELIC[x]);P.so=!!e[3];const sh=e[4];P.shop=sh&&typeof sh==='object'&&Array.isArray(sh.c)?{c:sh.c.filter(c=>K[c]).slice(0,6),b:Array.isArray(sh.b)?sh.b:[],l:(Array.isArray(sh.l)?sh.l:[]).filter(r=>RELIC[r]).slice(0,3),lb:Array.isArray(sh.lb)?sh.lb:[],rm:sh.rm?1:0,rr:+sh.rr||0}:null;P.rmN=+e[5]||0;P.shopR=+e[6]||0;P.rw=Array.isArray(e[7])?e[7].filter(c=>K[c]).slice(0,4):null;if(P.rw&&!P.rw.length)P.rw=null;P.pd=+e[8]||0;P.gw=e[9]&&typeof e[9]==='object'?e[9]:{};P.fort=+e[10]||0;P.rage=+e[11]||0;P.chg=+e[12]||0;P.amp=+e[13]||0;P.foc=+e[14]||0;P.brand=e[15]&&typeof e[15]==='object'?e[15]:{};P.leak=+e[16]||0;P.nb=+e[17]||0;return P})};
- S.m=z.m&&typeof z.m==='object'?Object.assign(mkMon(1),z.m,{nm:String(z.m.nm||'몬스터').slice(0,12),ic:String(z.m.ic||'?').slice(0,2)}):null;S.it=Array.isArray(z.it)?z.it.filter(x=>x&&Array.isArray(x.ops)):[];S.bty=typeof z.b==='number'?z.b:-1;const sp=Array.isArray(z.sp)?z.sp:[0,0,0];S.shopPh=!!sp[0];S.shopNext=+sp[1]||0;S.shopR=+sp[2]||0;S.st=Array.isArray(z.stt)?z.stt:null;return S}
+function pack(S){return{tdl:(net&&net.host&&TD.dl)?Math.max(0,TD.dl-Date.now()):undefined,rd:S.rd,sq:S.seq,fn:S.fxn,r:S.round,w:S.win,ws:S.wins,f:S.first,ph:S.ph,od:S.ord,l5:S.lock5?1:0,nq:S.nq||0,a:S.ack,o:S.out,x:S.fx.slice(-12).map(f=>[f.id,f.k,f.i,f.v,f.w]),
+ stt:S.win!=null?S.st:undefined,m:S.m,it:S.it,sp:[S.shopPh?1:0,S.shopNext,S.shopR,S.shopMini?1:0],p:S.p.map(P=>[...PF.map(k=>typeof P[k]==='boolean'?+P[k]:P[k]),P.cards.join(''),u2c(P.dr),u2c(P.hd),u2c(P.ds),u2c(P.ex),P.hb,[P.g,P.it,P.rl,P.so?1:0,P.shop,P.rmN,0,P.rw,P.pd||0,P.gw||{},P.fort||0,P.rage||0,P.chg||0,P.amp||0,P.foc||0,P.brand||{},P.leak||0,P.nb||0]])}}
+function unpack(z){if(z.tdl!=null)GDL=Date.now()+z.tdl;const o=PF.length;const S={v:5,rd:z.rd,seq:z.sq,fxn:z.fn,round:z.r,win:z.w,wins:Array.isArray(z.ws)?z.ws:[],first:z.f,turn:-1,ph:['start','atk','rsp','settle','shop','end'].includes(z.ph)?z.ph:'atk',ord:Array.isArray(z.od)?z.od:[],lock5:!!z.l5,nq:+z.nq||0,mlog:[],ack:z.a,out:z.o,fx:z.x.map(f=>({id:f[0],k:f[1],i:f[2],v:f[3],w:f[4]})),
+ p:z.p.map(a=>{const P={};PF.forEach((k,j)=>P[k]=a[j]);P.ai=!!P.ai;P.dead=!!P.dead;P.done=!!P.done;P.nm=String(P.nm||'?').slice(0,10);if(!HERO[P.hero])P.hero='W';P.cards=(String(a[o]||'').match(/../g)||[]).map(c=>K[c]?c:'wd');P.dr=c2u(a[o+1]);P.hd=c2u(a[o+2]);P.ds=c2u(a[o+3]);P.ex=c2u(a[o+4]);P.hb=Array.isArray(a[o+5])?a[o+5]:[];const e=Array.isArray(a[o+6])?a[o+6]:[];P.g=+e[0]||0;P.it=[];P.rl=(Array.isArray(e[2])?e[2]:[]).filter(x=>RELIC[x]);P.so=!!e[3];const sh=e[4];P.shop=sh&&typeof sh==='object'&&Array.isArray(sh.c)?{c:sh.c.filter(c=>K[c]).slice(0,6),b:Array.isArray(sh.b)?sh.b:[],l:(Array.isArray(sh.l)?sh.l:[]).filter(r=>RELIC[r]).slice(0,3),lb:Array.isArray(sh.lb)?sh.lb:[],rm:sh.rm?1:0,rr:+sh.rr||0,mini:sh.mini?1:0,nb:+sh.nb||0}:null;P.rmN=+e[5]||0;P.shopR=+e[6]||0;P.rw=Array.isArray(e[7])?e[7].filter(c=>K[c]).slice(0,4):null;if(P.rw&&!P.rw.length)P.rw=null;P.pd=+e[8]||0;P.gw=e[9]&&typeof e[9]==='object'?e[9]:{};P.fort=+e[10]||0;P.rage=+e[11]||0;P.chg=+e[12]||0;P.amp=+e[13]||0;P.foc=+e[14]||0;P.brand=e[15]&&typeof e[15]==='object'?e[15]:{};P.leak=+e[16]||0;P.nb=+e[17]||0;return P})};
+ S.m=z.m&&typeof z.m==='object'?Object.assign(mkMon(1),z.m,{nm:String(z.m.nm||'몬스터').slice(0,12),ic:String(z.m.ic||'?').slice(0,2)}):null;
+ S.it=Array.isArray(z.it)?z.it.filter(x=>x&&typeof x==='object'&&(x.a===MT?Array.isArray(x.ops):(x.a>=0&&x.a<S.p.length&&K[x.code]))):[];S.bty=-1;
+ const sp=Array.isArray(z.sp)?z.sp:[0,0,0,0];S.shopPh=!!sp[0];S.shopNext=+sp[1]||0;S.shopR=+sp[2]||0;S.shopMini=+sp[3]||0;S.st=Array.isArray(z.stt)?z.stt:null;return S}
 const ERR={'unavailable-id':'이미 쓰는 코드예요. 방을 다시 만들어요','peer-unavailable':'그 코드의 방이 없어요. 코드를 확인해요','network':'중계 서버에 연결하지 못했어요','server-error':'중계 서버 오류. 잠시 후 다시 해봐요','socket-error':'중계 서버 연결이 끊겼어요','browser-incompatible':'이 브라우저는 온라인 대전을 지원하지 않아요'};
-const pidOf=code=>'carddual-v4-'+code;
+const pidOf=code=>'carddual-v5-'+code;
 function peerT(code,host,onUpd,onErr,gid){return new Promise((res,rej)=>{let peer;try{peer=host?new Peer(pidOf(code)):(gid?new Peer(gid):new Peer())}catch(e){return rej(e)}
  let mine={},hc=null,done=false,lastRx=Date.now();const conns=new Map();
  const hb=setInterval(()=>{if(peer.destroyed){clearInterval(hb);return}if(host){const m={t:'pres',p:mine};for(const e of conns.values())tx(e.conn,m)}else if(hc&&hc.open&&Date.now()-lastRx>15000){lastRx=Date.now();const old=hc;hc=null;try{old.close()}catch(e){}conns.delete(old.peer);onUpd();dial()}},5000);
@@ -1024,14 +1111,14 @@ function peerT(code,host,onUpd,onErr,gid){return new Promise((res,rej)=>{let pee
  const bind=c=>{const e={conn:c,p:null};conns.set(c.peer,e);c.on('open',()=>tx(c,{t:'pres',p:mine}));c.on('data',m=>{lastRx=Date.now();if(m&&m.t==='pres'&&m.p&&typeof m.p==='object'){e.p=m.p;onUpd()}});c.on('close',()=>{conns.delete(c.peer);onUpd();if(!host&&c===hc&&!peer.destroyed)setTimeout(dial,1500)})};
  const dial=()=>{if(peer.destroyed||(hc&&hc.open))return;if(peer.disconnected){try{peer.reconnect()}catch(e){}setTimeout(dial,2000);return}hc=peer.connect(pidOf(code),{reliable:true});bind(hc);setTimeout(()=>{if(!peer.destroyed&&hc&&!hc.open)dial()},6000)};
  peer.on('open',()=>{if(!host&&!hc)dial();done=true;res(T)});
- peer.on('connection',c=>{if(!host)return;if(conns.size>=7){c.on('open',()=>{tx(c,{t:'pres',p:{v:4,r:'h',full:1}});setTimeout(()=>c.close(),400)});return}bind(c)});
+ peer.on('connection',c=>{if(!host)return;if(conns.size>=7){c.on('open',()=>{tx(c,{t:'pres',p:{v:5,r:'h',full:1}});setTimeout(()=>c.close(),400)});return}bind(c)});
  peer.on('error',e=>{if(!done){done=true;rej(e)}else onErr(e)});
  peer.on('disconnected',()=>{if(!peer.destroyed)try{peer.reconnect()}catch(e){}});
  setTimeout(()=>{if(!done){done=true;try{peer.destroy()}catch(e){}rej({type:'network'})}},15000)})}
-async function roomT(code,host,onUpd){const r=await ROOM.join('cd4-'+code);let myId=null;
- r.onPeers(()=>{const m=r.peers().find(p=>p.sameTab);if(m)myId=m.peer;onUpd()});
- return{set:p=>{r.presence(p).catch(e=>{if(e&&e.code==='invalid_argument')toast('보낼 상태가 너무 커요')})},
-  others:()=>r.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.v===4).map(p=>({id:p.peer,p:p.presence})),me:()=>myId,close:()=>{r.leave().catch(()=>{})}}}
+async function roomT(code,host,onUpd){const r=await ROOM.join('cd5-'+code);let cid=null;const ck='cd5c-'+code;try{cid=sessionStorage.getItem(ck)}catch(e){}if(!cid){cid='c'+Math.random().toString(36).slice(2,10);try{sessionStorage.setItem(ck,cid)}catch(e){}}
+ r.onPeers(()=>onUpd());
+ return{set:p=>{r.presence(Object.assign({cid},p)).catch(e=>{if(e&&e.code==='invalid_argument')toast('보낼 상태가 너무 커요')})},
+  others:()=>r.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.v===5).map(p=>({id:p.presence.cid||p.peer,p:p.presence})),me:()=>cid,close:()=>{r.leave().catch(()=>{})}}}
 let TKIND=null,ROOM=null;
 const nst=(t,err)=>{$('#nstat').textContent=t;$('#nstat').className='stat'+(err?' err':'')};
 (async()=>{const nb=$('#netB');
@@ -1039,7 +1126,7 @@ const nst=(t,err)=>{$('#nstat').textContent=t;$('#nstat').className='stat'+(err?
  else{nb.textContent='온라인 대전 (준비 중…)';nb.disabled=true;await window.__peerP;TKIND=typeof window.Peer==='function'?'peer':null}
  nb.textContent=TKIND?'온라인 대전':window.claude?'온라인 대전 (초대받은 계정으로 열어야 가능)':'온라인 대전 (인터넷 연결 필요)';nb.disabled=!TKIND})();
 function lobbyReset(){const hd=TKIND?hostLoad():null;$('#resB').hidden=!hd;$('#resB').disabled=false;$('#codeBox').hidden=true;$('#rlist').innerHTML='';$('#hostCtl').hidden=true;$('#openRow').hidden=false;$('#joinRow').hidden=false;$('#mkB').disabled=false;$('#jnB').disabled=false;nst('')}
-$('#netB').addEventListener('click',()=>{sfxInit();if(!TKIND)return;mode='net';lobbyReset();try{const lc=localStorage.getItem('cd4last');if(lc&&!$('#codeI').value)$('#codeI').value=lc.toUpperCase()}catch(e){}show('lobby')});
+$('#netB').addEventListener('click',()=>{sfxInit();if(!TKIND)return;mode='net';lobbyReset();try{const lc=localStorage.getItem('cd5last');if(lc&&!$('#codeI').value)$('#codeI').value=lc.toUpperCase()}catch(e){}show('lobby')});
 const newCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let k=0;k<4;k++)c+=a[rnd(a.length)];return c};
 $('#mkB').addEventListener('click',()=>{try{localStorage.removeItem(HSK)}catch(e){}netOpen(newCode(),true)});
 $('#resB').addEventListener('click',()=>{const d=hostLoad();if(d)netResume(d)});
@@ -1050,12 +1137,12 @@ async function netOpen(code,host,tries=0){$('#mkB').disabled=true;$('#jnB').disa
  if(net){if(net.T)net.T.close();net=null}
  const me={code,host,seat:host?0:-1,rd:0,phase:'lobby',bots:0,nbots:0,actN:0,acts:[],myDeck:null,seats:{},names:{},gone:{},hostSeen:false};net=me;
  const upd=()=>{if(net===me)onNet()};
- if(!host)try{localStorage.setItem('cd4last',code)}catch(e){}
- const gk='cd4g-'+code;let gid=null;if(!host){try{gid=localStorage.getItem(gk);if(!gid){gid=pidOf(code)+'-g'+Math.random().toString(36).slice(2,8);localStorage.setItem(gk,gid)}}catch(e){}}
+ if(!host)try{localStorage.setItem('cd5last',code)}catch(e){}
+ const gk='cd5g-'+code;let gid=null;if(!host){try{gid=localStorage.getItem(gk);if(!gid){gid=pidOf(code)+'-g'+Math.random().toString(36).slice(2,8);localStorage.setItem(gk,gid)}}catch(e){}}
  try{me.T=TKIND==='room'?await roomT(code,host,upd):await peerT(code,host,upd,e=>{if(net===me&&e.type!=='peer-unavailable')toast(ERR[e.type]||'연결 오류')},gid).catch(e=>{if(gid&&e&&e.type==='unavailable-id')return peerT(code,host,upd,()=>{},null);throw e})}
  catch(e){if(net!==me)return;net=null;if(host&&e&&e.type==='unavailable-id'&&tries<3)return netOpen(newCode(),true,tries+1);nst(ERR[e&&e.type]||'연결 실패. 잠시 후 다시 해봐요',1);$('#mkB').disabled=false;$('#jnB').disabled=false;return}
  if(net!==me)return;
- me.T.set({v:4,r:host?'h':'g',nm:nm(),rd:0,ph:'lobby',deck:null,acts:[],st:null,list:null,seats:null});
+ me.T.set({v:5,r:host?'h':'g',nm:nm(),rd:0,ph:'lobby',deck:null,acts:[],st:null,list:null,seats:null});
  $('#openRow').hidden=true;$('#joinRow').hidden=true;$('#codeBox').hidden=false;$('#codeV').textContent=code.toUpperCase();
  if(host){$('#hostCtl').hidden=false;
   if(TKIND==='room'){await new Promise(r=>setTimeout(r,900));if(net===me&&me.T.others().some(o=>o.p.r==='h')&&tries<3){me.T.close();net=null;return netOpen(newCode(),true,tries+1)}}
@@ -1076,7 +1163,7 @@ function netStart(){const me=net;me.rd++;S=null;me.myDeck=null;
  me.phase='draft';me.T.set({rd:me.rd,ph:'draft',seats:me.seats,st:null,list:null});$('#over').hidden=true;startDraft(nm(),netDeckDone)}
 function netDeckDone(d){net.myDeck=d;net.phase='wait';showWait();if(!net.host)net.T.set({deck:{hero:d.hero,cards:d.cards},rd:net.rd});else onNet()}
 function pushSt(){if(net&&net.host&&S){net.T.set({st:pack(S)});hostSave()}}
-const HSK='cd4host';
+const HSK='cd5host';
 function hostSave(){try{if(!net||!net.host||net.phase!=='battle'||!S)return;if(S.win!=null){localStorage.removeItem(HSK);return}
  localStorage.setItem(HSK,JSON.stringify({code:net.code,seats:net.seats,names:net.names,nbots:net.nbots,rd:net.rd,lastN:net.lastN||0,S,t:Date.now()}))}catch(e){}}
 function hostLoad(){try{const d=JSON.parse(localStorage.getItem(HSK)||'null');if(!d||!d.S||Date.now()-d.t>20*60*1000)return null;return d}catch(e){return null}}
@@ -1086,7 +1173,7 @@ async function netResume(d,tries=0){$('#mkB').disabled=true;$('#jnB').disabled=t
  try{me.T=TKIND==='room'?await roomT(d.code,true,()=>{if(net===me)onNet()}):await peerT(d.code,true,()=>{if(net===me)onNet()},e=>{if(net===me)toast(ERR[e.type]||'연결 오류')})}
  catch(e){if(net!==me)return;net=null;if(e&&e.type==='unavailable-id'&&tries<20){setTimeout(()=>netResume(d,tries+1),3000);return}nst(ERR[e&&e.type]||'다시 열지 못했어요',1);$('#mkB').disabled=false;$('#jnB').disabled=false;$('#resB').disabled=false;return}
  if(net!==me)return;S=d.S;DUO=S.p.length===2;
- me.T.set({v:4,r:'h',nm:nm(),rd:me.rd,ph:'battle',deck:null,acts:[],list:null,seats:me.seats,st:pack(S)});
+ me.T.set({v:5,r:'h',nm:nm(),rd:me.rd,ph:'battle',deck:null,acts:[],list:null,seats:me.seats,st:pack(S)});
  $('#codeBox').hidden=false;$('#codeV').textContent=d.code.toUpperCase();toast('판을 이어서 해요. 손님들이 다시 붙는 중…');
  for(const id in me.seats){me.away=me.away||{};me.away[id]=Date.now()}clearInterval(me.awT);me.awT=setInterval(()=>{if(net===me)onNet()},2000);
  enterBattle();render();aiKick()}
@@ -1106,7 +1193,7 @@ function onNet(){const me=net;if(!me||!me.T)return;
    S=newGame(decks,me.rd);me.phase='battle';pushSt();enterBattle();return}
   if(me.phase==='battle'&&S){let ch=false;for(const id in me.seats){const sk=me.seats[id],p=by[id];if(!p||!Array.isArray(p.acts))continue;
     for(const a of p.acts.slice().sort((x,y)=>x.n-y.n)){if(!a||a.rd!==S.rd||typeof a.n!=='number'||a.n<=S.ack[sk])continue;S.ack[sk]=a.n;ch=true;
-     if((S.turn===sk||S.shopPh||a.t==='k')&&!S.p[sk].ai&&S.win==null)applyAct(S,sk,{t:a.t,u:a.u,tg:a.tg})}}
+     if((S.ph==='shop'||a.t==='k'||(a.ph===S.ph&&a.rn===S.round))&&!S.p[sk].ai&&S.win==null)applyAct(S,sk,{t:a.t,u:a.u,tg:a.tg,tg2:a.tg2,un:a.un})}}
    if(ch)afterChange()}
   return}
  const h=me.T.others().find(o=>o.p.r==='h');
