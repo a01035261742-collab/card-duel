@@ -2,9 +2,12 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>카드 결투</title>
-<meta name="claude:search" content="1~8인 카드 덱빌딩 난투 게임. 검투사, 독술사, 마도사 중 영웅을 골라 카드를 드래프트해 덱을 만들고, 카드를 적에게 끌어다 놓아 공격하며 마지막까지 살아남으면 승리합니다. 온라인 방 코드 대전, 같은 화면 여러 명, AI 상대가 있고 어두운 자줏빛 테이블 위 양피지 카드 느낌입니다. 슬레이 더 스파이어 같은 덱빌딩 카드 배틀입니다.">
+<meta name="claude:search" content="1~8인 카드 덱빌딩 난투 게임. 검투사, 독술사, 마도사 중 영웅을 골라 카드를 드래프트해 덱을 만들고, 카드를 적에게 끌어다 놓아 공격하며 마지막까지 살아남으면 승리합니다. 온라인 방 코드 대전, 같은 화면 여러 명, 봇 상대가 있고 어두운 자줏빛 테이블 위 양피지 카드 느낌입니다. 슬레이 더 스파이어 같은 덱빌딩 카드 배틀입니다.">
 <script>window.__peerP=new Promise(res=>{if(window.claude&&window.claude.use)return res(false);const srcs=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];let k=0;const next=()=>{if(typeof window.Peer==='function')return res(true);if(k>=srcs.length)return res(false);const s=document.createElement('script');s.src=srcs[k++];s.onload=()=>res(typeof window.Peer==='function'||next());s.onerror=next;document.head.appendChild(s)};next()});</script>
 <style>
 /* VOICE: 어둡고 극적인 판타지 테이블탑, 여럿이 붙는 난투
@@ -156,7 +159,7 @@ input:focus{outline:2px solid var(--gold)}
   <div class="nmrow"><label for="nmI">닉네임</label><input id="nmI" maxlength="10" placeholder="이름" autocomplete="off"></div>
   <div class="modes">
     <button class="btn" id="netB">온라인 대전</button>
-    <button class="btn ghost" id="offB">오프라인 (같은 화면 · AI)</button>
+    <button class="btn ghost" id="offB">오프라인 (같은 화면 · 봇)</button>
   </div>
   <ul class="rules">
     <li><b>동시 라운드</b> 모두가 같은 시간에 한 라운드를 해요. 카드 5장, 에너지 3 (공격 단계와 대응 단계에 나눠 쓰고 중간에 다시 차지 않아요). 차례는 없어요</li>
@@ -196,12 +199,12 @@ input:focus{outline:2px solid var(--gold)}
 <section id="lobby" class="scr center" hidden>
   <div class="panel">
     <h2>온라인 대전</h2>
-    <p class="note">인터넷이 필요해요. 한 명이 방을 만들고, 나머지가 같은 방 코드로 들어와요. 최대 8명, 빈자리는 AI로 채울 수 있어요.</p>
+    <p class="note">인터넷이 필요해요. 한 명이 방을 만들고, 나머지가 같은 방 코드로 들어와요. 최대 8명, 빈자리는 봇으로 채울 수 있어요.</p>
     <div class="row" id="openRow"><button id="mkB" class="btn">방 만들기</button><button id="resB" class="btn" hidden>진행 중이던 판 이어하기</button></div>
     <div class="row" id="joinRow"><input id="codeI" maxlength="4" placeholder="코드 4자리" autocomplete="off" autocapitalize="off"><button id="jnB" class="btn ghost">참가</button></div>
     <div id="codeBox" hidden><span>방 코드</span><b id="codeV"></b><button id="cpB" class="btn ghost sm">복사</button></div>
     <ul id="rlist"></ul>
-    <div class="row" id="hostCtl" hidden><button id="aiMinus" class="btn ghost sm">AI 빼기</button><button id="aiPlus" class="btn ghost sm">AI 추가</button><button id="startB" class="btn">시작</button></div>
+    <div class="row" id="hostCtl" hidden><button id="aiMinus" class="btn ghost sm">봇 빼기</button><button id="aiPlus" class="btn ghost sm">봇 추가</button><button id="startB" class="btn">시작</button></div>
     <p id="nstat" class="stat"></p>
     <button class="btn ghost sm back">← 메인으로</button>
   </div>
@@ -210,9 +213,9 @@ input:focus{outline:2px solid var(--gold)}
 <section id="setup" class="scr center" hidden>
   <div class="panel">
     <h2>오프라인</h2>
-    <p class="note">사람이 여럿이면 한 기기를 돌려가며 해요. 사람 1명이면 AI와 대결해요.</p>
+    <p class="note">사람이 여럿이면 한 기기를 돌려가며 해요. 사람 1명이면 봇과 대결해요.</p>
     <div class="stepper"><span>사람</span><button data-s="h" data-d="-1" aria-label="사람 줄이기">−</button><b id="hV">1</b><button data-s="h" data-d="1" aria-label="사람 늘리기">+</button></div>
-    <div class="stepper"><span>AI</span><button data-s="a" data-d="-1" aria-label="AI 줄이기">−</button><b id="aV">1</b><button data-s="a" data-d="1" aria-label="AI 늘리기">+</button></div>
+    <div class="stepper"><span>봇</span><button data-s="a" data-d="-1" aria-label="봇 줄이기">−</button><b id="aV">1</b><button data-s="a" data-d="1" aria-label="봇 늘리기">+</button></div>
     <p class="note" id="totV"></p>
     <button id="goB" class="btn">드래프트 시작</button>
     <button class="btn ghost sm back">← 메인으로</button>
@@ -387,6 +390,237 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 #rank li b{width:34px;color:var(--gold)}
 #pileL{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:50vh;overflow:auto}
 </style>
+<style>
+/* ===== patch7: 다크 판타지 카드 테이블 =====
+ 팔레트  흑단 #0b1012 / 먹청록 #11191b #172325 / 석판 #1b2729
+         앤틱 금 #b8975a (선) · #d8bb74 (글) · #efdca6 (밝은 금)
+         양피지 #e9dcb9 #cdb98b · 먹 #2a1c12
+         종류색 공격 #a5432e(붉은 구리) 기술 #8a6a3c(청동) 파워 #c9a24a(금) 저주 #6f4d8c
+         직업색 검투사 #d2483f / 독술사 #6fb257 / 마도사 #5b94dc (아바타·체력바·칩 포인트에만) */
+:root{--W:#d2483f;--R:#6fb257;--M:#5b94dc;--N:#bba27a;
+ --ink:#ece6d4;--mut:#aeb5ab;--gold:#d8bb74;--gold2:#efdca6;--line:#b8975a;
+ --bone:#e9dcb9;--bone2:#cdb98b;--slate:#172325;--slate2:#101a1b;
+ --df:'Pretendard Variable',Pretendard,'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+ --bf:'Pretendard Variable',Pretendard,'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+ --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .38 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+ --plate:linear-gradient(180deg,#1c2a2c,#121c1e);
+ --plateedge:0 0 0 1px #070b0c,inset 0 0 0 1px #b8975a55,inset 0 0 0 4px #0a1011,inset 0 0 0 5px #b8975a22,inset 0 1px 0 5px #ffffff08}
+body{font-family:var(--bf);font-weight:500;
+ background:
+  var(--noise),
+  radial-gradient(ellipse 90% 80% at 50% 46%,transparent 45%,#000b 100%),
+  radial-gradient(ellipse 1000px 560px at 50% 44%,#183a39 0%,#10201f 50%,#0a1011 100%);
+ background-color:#0a1011}
+.btn,.card .cn,.tip h4{font-family:var(--bf)}
+/* 버튼: 주요=황동 금속, 보조=차분한 윤곽 */
+.btn{background:linear-gradient(180deg,#f1dfae 0%,#d3b370 38%,#a8843f 52%,#c4a158 100%);color:#241707;border:1px solid #5b4420;border-radius:10px;letter-spacing:.02em;font-weight:800;
+ text-shadow:0 1px 0 #ffffff66;box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #6b4f1c55,0 4px 0 #4a3714,0 10px 22px #0009;transition:transform .1s,filter .15s,box-shadow .1s}
+.btn:hover:not(:disabled){filter:brightness(1.08) saturate(1.05)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 1px 0 #fff6,0 1px 0 #4a3714,0 4px 10px #0009}
+.btn.ghost{background:linear-gradient(#ffffff0a,#ffffff04);color:var(--gold2);border:1px solid #b8975a88;text-shadow:none;box-shadow:inset 0 0 0 3px #0a1011,inset 0 0 0 4px #b8975a22,0 4px 12px #0007;font-weight:700}
+.btn.ghost:hover:not(:disabled){background:#b8975a22;border-color:#d8bb74}
+.btn:focus-visible,.card:focus-visible,.opp:focus-visible,.hero:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+#mute,#bhome{background:#101a1b;border:1px solid #b8975a66;color:var(--gold2)}
+#mute:hover,#bhome:hover{border-color:var(--gold)}
+/* 패널 / 석판 */
+.panel,.box{background:var(--plate);border:0;border-radius:14px;box-shadow:var(--plateedge),0 30px 70px #000c}
+.panel{background:var(--plate),var(--noise)}
+.box h2,.panel h2{font-family:var(--df);color:var(--gold2);text-shadow:0 2px 0 #000a;letter-spacing:.03em}
+.box p,.note{color:var(--mut)}
+.ov{background:#04080acc}
+.tip{background:#0d1517f5;border:1px solid #b8975a99;border-radius:8px;color:var(--ink);box-shadow:0 10px 30px #000d,inset 0 0 0 3px #0a1011,inset 0 0 0 4px #b8975a22}
+.tip h4{color:var(--gold2);font-family:var(--df)}.tip .m{color:var(--mut)}.tip .kw{border-top-color:#b8975a44;color:#d4d8cc}.tip .kw b{color:var(--gold)}
+input{background:#080d0ecc;border:1px solid #b8975a66;border-radius:8px;box-shadow:inset 0 2px 6px #000a}
+input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.rules{color:#b9c0b5}.rules li{margin:2px 0}.rules li::marker{color:var(--line)}.rules b{color:var(--gold2)}
+.nmrow label,.mine-l,#tgtL,#dsub,.sub{color:var(--mut)}
+.stat{color:var(--gold)}
+#codeBox,.stepper,#rlist li{background:#070c0d99;border:1px solid #b8975a33;border-radius:10px}
+#codeV{color:var(--gold2);font-family:var(--df)}
+.stepper button{background:#1b2a2c;border:1px solid #b8975a66;color:var(--gold2)}
+.stepper button:hover{border-color:var(--gold)}
+.spin{border-color:#b8975a2a;border-top-color:var(--gold)}
+/* 타이틀 */
+.ttl{font-family:var(--df);font-weight:900;letter-spacing:.08em;background:linear-gradient(180deg,#fff2c9 0%,#e3c57e 38%,#a9843f 62%,#e8cf94 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 2px 0 #3a2a0c) drop-shadow(0 12px 26px #000c)}
+.sub{display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px;letter-spacing:.04em;max-width:100%}
+.sub::before,.sub::after{content:"";flex:0 1 54px;height:1px;background:linear-gradient(90deg,transparent,#b8975a)}
+.sub::after{transform:scaleX(-1)}
+.trio .tc{background:linear-gradient(170deg,#efe3c0,#cdb98b);border-radius:10px;box-shadow:0 18px 40px #000c,inset 0 0 0 1px #fff7,inset 0 0 0 4px #cdb98b,inset 0 0 0 5px #8a6a3c}
+.trio .tc svg{border:2px solid var(--hc);border-radius:6px}
+.trio .tc b{font-family:var(--df);color:#2a1c12}
+/* 영웅 카드 (직업 선택) */
+.hero{background:var(--plate);border:0;border-radius:14px;box-shadow:var(--plateedge),0 20px 40px #000b,inset 0 3px 0 var(--hc);transition:transform .18s,box-shadow .18s}
+.hero:hover,.hero:focus-visible{border:0;box-shadow:var(--plateedge),0 24px 44px #000c,inset 0 3px 0 var(--hc),0 0 26px color-mix(in srgb,var(--hc) 40%,transparent)}
+.hero svg{border:2px solid var(--hc);border-radius:10px}
+.hero b{font-family:var(--df)}.hero span{color:var(--mut)}
+#draft h2{font-family:var(--df);color:var(--gold2);text-shadow:0 2px 0 #000a;letter-spacing:.04em}
+.dchip{background:#0d1517;border:1px solid #b8975a44;border-left:4px solid var(--hc);border-radius:4px}
+/* 포인트: 초상·체력·칩 */
+.por{border:2px solid var(--hc);border-radius:12px;box-shadow:0 0 0 2px #070b0c,0 0 0 3px #b8975a66,0 10px 24px #000b}
+.opp .por{border-radius:10px}
+.por.act{box-shadow:0 0 0 2px #070b0c,0 0 0 4px var(--gold),0 0 26px #d8bb7499}
+.nm{font-family:var(--bf);font-weight:800}
+.nm .ai{background:#3a4a48;color:#dfe6dc;border-radius:3px}
+.hp{height:18px;background:#05090a;border:1px solid #b8975a77;border-radius:4px;box-shadow:inset 0 2px 5px #000}
+.hp i{border-radius:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--hc,#d2483f) 62%,#fff) 0%,var(--hc,#d2483f) 40%,color-mix(in srgb,var(--hc,#d2483f) 55%,#000) 100%);box-shadow:inset 0 1px 0 #fff5}
+.hp b{font-weight:800;text-shadow:0 1px 2px #000,0 0 3px #000}
+.chip{border:1px solid #ffffff1f;border-radius:4px;background:#ffffff0d;padding:0 7px;color:var(--ink)}
+.c-str{background:#d2483f33;color:#ffbcb0;border-color:#d2483f66}.c-vul{background:#d9873a30;color:#ffcfa0;border-color:#d9873a66}.c-weak{background:#8c82d230;color:#d6d0ff;border-color:#8c82d266}
+.c-poi,.c-ven{background:#6fb25730;color:#c4efae;border-color:#6fb25766}.c-ward{background:#5b94dc30;color:#c4dcfa;border-color:#5b94dc66}.c-enMod{background:#d8bb7430;color:var(--gold2);border-color:#d8bb7466}
+.c-chg,.c-amp{background:#5b94dc30;color:#c4dcfa}.c-fort{background:#c9b27a30;color:#f0dfb0}.c-rage{background:#d2483f30;color:#ffbcb0}
+.chip.mint{background:#5a1a24;color:#ffd0d0}.chip.gold{background:#4a3a14;color:var(--gold2)}.chip.bty{background:#7a1a1a;color:#fff}.chip.rel{background:#34285a;color:#e0d6ff}.chip.dn{background:#1b4a36;color:#bdf5d6}
+/* 예고 칩 / 자리 / 순번 */
+.ib{border-radius:4px;background:#a33a2c;border:1px solid #ffffff2e;box-shadow:0 2px 6px #000a;font-weight:800}
+.ib.hW{background:#a33a2c}.ib.hR{background:#3f7a30}.ib.hM{background:#2f5a9c}.ib.mon{background:#5e3f82}
+.ib.mine{background:linear-gradient(#f1dfae,#c4a158);color:#241707;outline:0;border-color:#5b4420}
+.intb{background:#a33a2c;border:1px solid #ffffff3a;border-radius:4px}
+.seat{border-radius:4px;background:#0a1011;border:1px solid #b8975a55;color:var(--gold2);font-weight:800}
+.seat.full{background:#5a1c1a;color:#ffd6d0;border-color:#d2483f99}.seat.mine{outline:2px solid var(--gold)}
+.ob{border-radius:4px;background:#ffffff10;border:1px solid #ffffff1c}.ob.me{background:#d8bb7429;color:var(--gold2);border-color:#d8bb7488}
+#mebar2 .inc{background:#4a1818;border:1px solid #d2483f;color:#ffd6d0;border-radius:4px}
+.isum{background:#3a1216f0;border:1px solid #d2483f;border-radius:6px}
+.itm{background:#18201f;border:1px solid #b8975a88;color:var(--gold2);border-radius:6px}
+.piles button{background:#0d1517;border:1px solid #b8975a44;border-radius:6px;color:#c4cabd}
+.piles button:hover{border-color:var(--gold);color:var(--gold2)}
+#tmr{font-family:var(--bf);font-variant-numeric:tabular-nums;color:var(--gold2);background:#070c0d;border:1px solid #b8975a55;border-radius:4px;padding:0 8px;margin-right:8px}
+#tmr.low{color:#ff8c7c;border-color:#d2483f}
+#ffB{border-radius:6px;background:#0d1517;border:1px solid #b8975a55;color:var(--gold2)}
+#ffB.on{background:#d8bb7433;box-shadow:none;border-color:var(--gold)}
+#alog div{background:#04080acc;border-left:2px solid #b8975a66;border-radius:2px}
+/* 상대 패널 */
+.opp{background:linear-gradient(180deg,#1a282a,#101a1b);border:1px solid #b8975a55;border-radius:10px;box-shadow:inset 0 0 0 3px #0a1011,inset 0 0 0 4px #b8975a1c,0 8px 18px #0008}
+.opp:hover{border-color:#d8bb74aa}
+.opp.tgt{border-color:var(--gold2);box-shadow:inset 0 0 0 3px #0a1011,inset 0 0 0 4px #d8bb7466,0 0 22px #d8bb7466}
+.opp.turn{background:linear-gradient(180deg,#2a2e22,#151b17)}
+.opp.drop{border-color:var(--gold2);box-shadow:0 0 0 3px var(--gold),0 0 30px #d8bb74}
+.opp.nodrop{border-color:#d2483f}
+.opp .tag{background:linear-gradient(#f1dfae,#c4a158);color:#241707;border-radius:3px;border:1px solid #5b4420}
+.opp .tag.gd{background:#9cc8ee;color:#07213a}
+.opp.mon{border-color:#8a6aa8;background:linear-gradient(#27203a,#15111f)}
+.por.monp{background:radial-gradient(#4e3a6e,#171221)}
+.opp .ko{font-family:var(--df);color:#ff7a68}
+.monx{border:1px dashed #b8975a44;border-radius:10px}
+/* 중앙 결투장: 천 깔린 테이블 */
+.arena::before{inset:8% 6%;border-radius:50%;border:1px solid #b8975a88;
+ background:var(--noise),radial-gradient(closest-side,#1d4b46 0%,#133532 62%,#0e2624 100%);background-blend-mode:soft-light,normal;
+ box-shadow:inset 0 0 0 7px #0b1819,inset 0 0 0 8px #b8975a33,inset 0 0 70px #000b,0 0 0 4px #0a1011,0 0 0 5px #b8975a22}
+.arena.dropok{box-shadow:none}.arena.dropok::before{border-color:var(--gold2);box-shadow:inset 0 0 0 7px #0b1819,inset 0 0 0 8px #d8bb7488,inset 0 0 60px #d8bb7433,0 0 36px #d8bb7455}
+#rnd{font-family:var(--df);color:var(--gold);letter-spacing:.08em;text-shadow:0 1px 0 #000}
+#rnd small{font-family:var(--bf);color:#b6bdb0;letter-spacing:0}
+#banner{font-family:var(--df);display:flex;align-items:center;gap:clamp(10px,2vw,22px);white-space:nowrap;letter-spacing:.1em;color:var(--gold2);text-shadow:0 3px 0 #2a1c08,0 0 34px #d8bb7488}
+#banner::before,#banner::after{content:"";width:clamp(24px,7vw,96px);height:2px;background:linear-gradient(90deg,transparent,#d8bb74);box-shadow:0 0 8px #d8bb7488}
+#banner::after{transform:scaleX(-1)}
+#banner.ko{color:#ff8068;text-shadow:0 3px 0 #3a0c06,0 0 34px #d2483f88}
+#banner.ko::before,#banner.ko::after{background:linear-gradient(90deg,transparent,#d2483f)}
+#reveal .cap{background:#04080ae6;border:1px solid #b8975a77;border-radius:4px;color:var(--gold2)}
+#discP{background:#7a1c1ae6;border:1px solid #ff8a7a;border-radius:4px;box-shadow:0 0 18px #d2483f88;font-family:var(--df)}
+.fl{font-family:var(--df)}
+/* 에너지 구슬 */
+.orb{background:radial-gradient(circle at 34% 28%,#fff6d0 0,#f0cf80 24%,#bd8f38 62%,#6c4713 100%);color:#2a1904;
+ box-shadow:0 0 0 3px #0a1011,0 0 0 4px #d8bb74,0 0 0 6px #0a1011,0 0 22px #d8bb7466,inset 0 -6px 12px #0006}
+.orb b{font-family:var(--df)}
+#endb.glow{animation:gl7 1.4s ease-in-out infinite}
+@keyframes gl7{50%{box-shadow:inset 0 1px 0 #fff9,0 4px 0 #4a3714,0 0 28px #d8bb74}}
+/* 카드: 양피지 + 종류별 테두리 + 비용 보석 */
+.card{--tc:#a5432e;--ptc:#3a2412;border-radius:calc(var(--cw)*.07);
+ background:var(--noise),radial-gradient(120% 80% at 30% 0%,#f6edcf 0%,transparent 60%),linear-gradient(172deg,#e9dcb9,#cdb98b);background-blend-mode:multiply,normal,normal;
+ box-shadow:0 10px 22px #000b,inset 0 0 0 calc(var(--cw)*.028) var(--tc),inset 0 0 0 calc(var(--cw)*.034) #00000040,inset 0 0 0 calc(var(--cw)*.05) #f7efd2aa,inset 0 0 calc(var(--cw)*.14) #7a5a2a66}
+.card.ka{--tc:#a5432e}.card.ks{--tc:#8a6a3c}.card.kp{--tc:#c9a24a}.card.kc{--tc:#6f4d8c}
+.card.kp{box-shadow:0 10px 22px #000b,inset 0 0 0 calc(var(--cw)*.028) #d9b45a,inset 0 0 0 calc(var(--cw)*.034) #00000050,inset 0 0 0 calc(var(--cw)*.05) #fff3c8cc,inset 0 0 calc(var(--cw)*.14) #7a5a2a66,0 0 18px #c9a24a44}
+.card .cn{font-family:var(--df);font-weight:900;color:#2a1a10}
+.card .art{border-radius:calc(var(--cw)*.04);background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--hc) 48%,#0c1416),#0a1012 92%);box-shadow:0 0 0 1px #3a2a14,0 0 0 calc(var(--cw)*.012) #b8975a99,inset 0 0 14px #000a}
+.card .art svg{filter:drop-shadow(0 0 7px var(--hc))}
+.card .ty{color:#5e4228;font-weight:800;letter-spacing:.02em}
+.card .tx{color:#2a1c12;font-weight:600}
+.card .tx b.up{color:#17701f}.card .tx b.dn{color:#a82418}
+.card .tx .kw{color:#6a3210}
+.card .cost{left:-6%;top:-5%;width:30%;background:radial-gradient(circle at 34% 28%,#fff1b8 0 9%,#f1c866 28%,#c58a2a 64%,#6c4210 100%);color:#2a1904;font-family:var(--df);
+ box-shadow:0 0 0 calc(var(--cw)*.014) #efdca6,0 0 0 calc(var(--cw)*.026) #3a2810,0 3px 8px #000a,inset 0 -3px 5px #0005;text-shadow:0 1px 0 #fff7}
+.card .cost.cdn{background:radial-gradient(circle at 34% 28%,#d9ffd2 0 9%,#6fd07a 30%,#2a8a3a 66%,#0e4a1c 100%)!important;color:#05220c}
+.card.can .cost{box-shadow:0 0 0 calc(var(--cw)*.014) #fff3c8,0 0 0 calc(var(--cw)*.026) #3a2810,0 0 14px #f1c866,0 3px 8px #000a}
+.rar.r1{background:#5b94dc;box-shadow:0 0 0 1px #0a1011}.rar.r2{background:#d8bb74;box-shadow:0 0 0 1px #0a1011,0 0 6px #d8bb74}
+.card.hc{background:var(--noise),linear-gradient(170deg,#2f2638,#1b1423);background-blend-mode:screen,normal;color:#e6d9ee;--tc:#6f4d8c}
+.card.hc .cn{color:#efe2f5}.card.hc .tx,.card.hc .ty{color:#d7c6e2}
+.card.hc .art{background:radial-gradient(circle at 50% 38%,#3b2a50,#0e0a14 92%)}
+#hand .card:hover,#hand .card.sel{filter:brightness(1.05)}
+#hand .card.no{filter:saturate(.35) brightness(.7)}
+body.discard #hand .card{outline-color:#d2483f}
+.icard{background:linear-gradient(170deg,#efe3c0,#cdb98b);border-radius:6px;box-shadow:0 6px 14px #000b,inset 0 0 0 3px var(--hc),inset 0 0 0 4px #00000040,0 0 0 2px #d2483f}
+.icard .d{color:#a82418}.icard small{color:#5e4228}
+.card .grow{background:#2a7a38;border-radius:4px}
+/* 상점 · 보상 · 결과 */
+.box h2{font-size:clamp(34px,6vw,50px)}
+.pr{color:var(--gold2)}
+#shopX button.rmc{background:#0d1517;border:1px solid #b8975a66;border-radius:5px;color:var(--gold2)}
+.relbox{background:#0d1517!important;border:1px solid #b8975a66!important;border-radius:8px!important}
+#rank li,#awards .aw{background:#070c0d99;border:1px solid #b8975a2e;border-radius:8px}
+#rank li b{color:var(--gold);font-family:var(--df)}
+#awards .awl{color:var(--gold)}
+#ostat th{color:var(--gold);border-bottom-color:#b8975a55}#ostat td{border-bottom-color:#ffffff10}
+#ostat tr.me td{background:#d8bb7422}
+#over .box h2{text-shadow:0 2px 0 #000,0 0 30px #d8bb7455}
+/* 보정 */
+#over .box{width:min(880px,100%)}
+#opps{padding-top:12px}
+.opp:has(.pw.hW){--hc:var(--W)}.opp:has(.pw.hR){--hc:var(--R)}.opp:has(.pw.hM){--hc:var(--M)}
+#home{justify-content:flex-start}.ttl{margin-top:auto}.rules{margin-bottom:auto}
+@media (max-width:600px){.sub::before,.sub::after{flex-basis:22px}.sub{font-size:14px}}
+</style>
+<style>
+/* ===== patch8 ===== */
+.ttl{letter-spacing:.01em;font-weight:900}
+#banner{letter-spacing:.02em;font-weight:900}
+#rnd{letter-spacing:0;font-weight:900}
+#draft h2,.box h2,.panel h2{letter-spacing:-.01em;font-weight:900}
+.card .cn{font-weight:800;letter-spacing:-.01em}
+/* 상태 아이콘 칩 */
+.chip.sc{display:inline-flex;align-items:flex-end;gap:2px;padding:3px 6px 2px 4px;min-height:26px;border-radius:6px;background:#141b1c;cursor:help;touch-action:manipulation}
+.chip.sc svg{width:18px;height:18px;flex:none;align-self:center}
+.chip.sc b{font-size:11px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;margin-bottom:1px;color:#fff}
+.chip.sc.buf{color:#efdca6;border:1px solid #b8975a99;background:linear-gradient(#1f2a2b,#141b1c)}
+.chip.sc.deb{color:#ffb4aa;border:1px solid #c2504a99;background:linear-gradient(#2b1a1d,#1a1113)}
+.chip.sc.c-poi,.chip.sc.c-leak{color:#d9c0f2;border-color:#9a72c699;background:linear-gradient(#251d2e,#161119)}
+.chip.sc:hover{filter:brightness(1.2)}
+/* 모바일 */
+@media(max-width:600px){
+ .incs{position:static;margin:6px 0 0;justify-content:flex-start;flex-wrap:wrap}
+ .incs .icard{width:52px;height:70px}
+ #alog{display:none}
+ .monx{margin-right:150px;font-size:11px}
+ .card .ty{font-size:max(9px,calc(var(--cw)*.09))}
+ .card .tx{font-size:max(10px,calc(var(--cw)*.105))}
+ .opp .chips>.chip.sc{padding:2px 5px 2px 3px}
+}
+/* 가운데 타원 축소 */
+.arena::before{inset:auto 10% 0;height:58%;border-color:#b8975a33;background:none;box-shadow:inset 0 0 0 1px #0006}
+.arena.dropok::before{border-color:var(--gold2);background:radial-gradient(closest-side,#d8bb7422,transparent)}
+.arena{min-height:52px}
+/* 단계 위계 */
+#rnd{font-size:clamp(19px,2.2vw,26px);text-shadow:0 2px 0 #000;z-index:2}
+#rnd small{font-size:12px}
+.arena #rnd{top:0}
+#endb.done{background:linear-gradient(#223032,#182224);color:var(--gold2);border-color:#b8975a88;text-shadow:none;box-shadow:inset 0 0 0 1px #b8975a44,0 4px 0 #0a1011;animation:none}
+/* 방어도 방패 */
+.shield{width:28px;height:31px;right:-8px;bottom:-6px;font-size:13px;color:#f1dfae}
+.shield svg path{fill:#243234;stroke:#b8975a;stroke-width:1.6}
+/* 의도 칩 */
+.ib,.ib.hW,.ib.hR,.ib.hM,.ib.mon{background:#141b1c;color:#ece2c8;border:1px solid #b8975a55;border-left:3px solid var(--c,#b8975a);box-shadow:0 2px 6px #000a}
+.ib.hW{--c:#d2483f}.ib.hR{--c:#6fb257}.ib.hM{--c:#5b94dc}.ib.mon{--c:#8a6aa8}
+.ib.mine{background:linear-gradient(#f1dfae,#c4a158);color:#241707;border-color:#5b4420;border-left-color:#5b4420}
+.intb{background:#141b1c;border:1px solid #b8975a66}
+/* 꺼진 버튼, 이모지 */
+.btn:disabled{opacity:1;background:#1a2223;color:#87938f;border-color:#2a3638;text-shadow:none;box-shadow:inset 0 0 0 1px #ffffff12;filter:none}
+#awards .awi{filter:grayscale(1) sepia(.7) brightness(1.15) contrast(1.1)}
+/* 줄바꿈, 영웅·드래프트 */
+.sub,#shopG,.rules,.note,.box p,#dsub{word-break:keep-all}
+.sub{max-width:min(560px,92vw)}
+#dch:has(.hero){align-items:stretch}
+.hero{display:flex;flex-direction:column;justify-content:flex-start}
+.hero em{margin-top:auto}
+#dch:has(.card){align-items:flex-start;padding-top:28px}
+#draft{justify-content:flex-start}
+</style>
 <div class="ov" id="pass" hidden><div class="box"><p>기기를 넘겨주세요</p><h2 id="passNm"></h2><p>다른 사람은 화면을 보지 마세요</p><button class="btn" id="passB">준비 완료</button></div></div>
 <div class="ov" id="over" hidden><div class="box"><h2 id="overT"></h2><p id="overS"></p><ol id="rank"></ol><div id="awards"></div><div id="ostatW"><table id="ostat"></table></div><div class="btnrow"><button class="btn" id="againB">재대결</button><button class="btn ghost" id="homeB">메인으로</button></div></div></div>
 <div class="ov" id="rwM" hidden><div class="box shopbox"><h2>처치 보상</h2><p>카드 1장을 골라 덱에 넣어요</p><div id="rwC" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap"></div><button class="btn ghost" id="rwX">건너뛰기</button></div></div>
@@ -444,7 +678,7 @@ def('wd','N','상처',null,'c',-1,'skull','사용 불가',()=>{});
 def('bs','W','강타',2,'a',0,'sword','피해 {d}, 취약 2',(S,i,P,T,x,t)=>{hitR(S,i,t,10);st(S,t,'vul',2)},{dm:10});
 def('br','W','숨 고르기',0,'s',0,'cards','카드 1장 뽑고, 손패 1장 버리기',(S,i,P)=>{draw(S,i,1);P.pd=(P.pd||0)+1});
 def('hb','W','대검',2,'a',1,'sword','피해 {d}. 투지를 3번 더함',(S,i,P,T,x,t)=>hitR(S,i,t,12,1,3),{dm:12,sm:3});
-def('ww','W','회오리','X','a',1,'bolt','피해 {d}를 X번',(S,i,P,T,x,t)=>hitR(S,i,t,5,x),{dm:5});
+def('ww','W','회오리','X','a',1,'bolt','피해 {d}를 쓴 에너지만큼',(S,i,P,T,x,t)=>hitR(S,i,t,5,x),{dm:5});
 def('bd','W','몸통 박치기',1,'a',1,'sword','건 순간의 방어도만큼 피해',(S,i,P,T,x,t)=>hit(S,i,t,CUR?CUR.b:P.blk));
 def('ho','W','버티기',2,'s',1,'shield','방어도 {b}',(S,i,P)=>blk(S,i,7+gw(P)*2),{bv:7,ret:{k:'b',step:2,max:3}});
 def('rg','W','광폭화',1,'p',1,'sun','체력이 절반 이하면 공격 타격마다 +4',(S,i)=>st(S,i,'rage',1));
@@ -776,7 +1010,7 @@ function drawDraft(){const ch=$('#dch');
   ch.innerHTML=['W','R','M'].map(h=>{const H=HERO[h];return `<button class="hero h${h}" data-hero="${h}">${PORT[h]}<b>${H.n}</b><span>체력 ${H.hp} · 시그니처: ${K[H.sig].n}</span><em>${H.pas}</em></button>`}).join('');$('#ddeck').innerHTML='';return}
  if(!D.offer)D.offer=offer(D.hero);
  $('#dt').textContent=`카드 선택 ${D.picks.length+1} / 4`;$('#dsub').textContent=D.nm+' — 한 장을 골라 덱에 넣어요';
- ch.innerHTML=D.offer.map(c=>`<button class="card h${K[c].h}" data-pick="${c}">${cardInner(c)}</button>`).join('');
+ ch.innerHTML=D.offer.map(c=>`<button class="card k${K[c].t} h${K[c].h}" data-pick="${c}">${cardInner(c)}</button>`).join('');
  const cnt={};deckOf(D.hero,D.picks).forEach(c=>cnt[c]=(cnt[c]||0)+1);
  $('#ddeck').innerHTML=Object.entries(cnt).map(([c,n])=>`<span class="dchip h${K[c].h}">${K[c].n}${n>1?' ×'+n:''}</span>`).join('')}
 function showWait(t){show('draft');$('#dt').textContent=t||'다른 사람을 기다리는 중…';$('#dsub').textContent='모두 덱을 고르면 바로 시작해요';$('#dch').innerHTML='<div class="spin"></div>';$('#ddeck').innerHTML=''}
@@ -807,9 +1041,27 @@ function kwOf(c){const k=[];if(c.inn)k.push('선천성');if(c.ret)k.push('보존
 function retTx(c){if(!c.ret)return '';return c.ret.k==='b'?`손에 남을 때마다 방어도 +${c.ret.step} (최대 ${c.ret.max}번)`:`손에 남을 때마다 비용 −${c.ret.step} (최대 ${c.ret.max}번)`}
 function costOf(P,c,u){if(c.c==null||c.c==='X')return c.c;const g=c.ret&&c.ret.k==='c'&&P&&P.gw&&u!=null?(P.gw[u]||0)*c.ret.step:0;return Math.max(0,c.c-g)}
 function cardInner(code,P,T,u){const c=K[code];const cost=costOf(P,c,u);const g=c.ret&&P&&P.gw&&u!=null?(P.gw[u]||0):0;const kw=kwOf(c).map(k=>k==='보존'?`보존 ${g}/${c.ret.max+(P&&P.rl&&P.rl.includes('box')?1:0)} (${c.ret.k==='b'?'방어도 +'+c.ret.step:'비용 −'+c.ret.step})`:k);return `<span class="cost${cost!==c.c?' cdn':''}">${cost==null?'–':cost}</span>${g?`<span class="grow">+${g}</span>`:''}<span class="cn${c.n.length>=5?' ln':''}">${c.n}</span><span class="art">${ico(c.ic)}</span><span class="ty">${TY[c.t]}</span><span class="tx${(c.d.length+kw.join('').length)>45?' lt2':(c.d.length+kw.join('').length)>24?' lt':''}">${txt(c,P,T,u)}${kw.length?`<em class="kw">${kw.join(' · ')}</em>`:''}</span>`}
-function chips(P){return ['nb','chg','amp','leak','foc','str','fort','rage','vul','weak','poi','thorns','ven','ward','enMod'].filter(k=>P[k]).map(k=>`<span class="chip c-${k}" data-k="${k}">${LAB[k]} ${k==='enMod'&&P[k]>0?'+':''}${P[k]}</span>`).join('')}
+const SIC={
+nb:'<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" fill="currentColor"/>',
+chg:'<path d="M13 2L5 14h6l-1 8 8-12h-6z" fill="currentColor"/>',
+amp:'<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 5.5l4.5 6.5-4.5 6.5-4.5-6.5z" fill="currentColor"/>',
+leak:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3.5 3"/><path d="M12 7v9M8.5 12.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+foc:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+str:'<path d="M12 2.5v13M8 6.5l4-4 4 4M7.5 15.5h9M12 15.5v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+fort:'<path d="M3.5 21V9h3.5V5.5h3V9h4V5.5h3V9h3.5v12z" fill="currentColor"/>',
+rage:'<path d="M12 2c1 4.5 6 6.5 6 12a6 6 0 0 1-12 0c0-2.5 1-4 2.5-5 0 2 .8 3 2 3.2C10 8.5 10.5 5 12 2z" fill="currentColor"/>',
+vul:'<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12.5 3.5l-2.5 5.5 3.5 3-3 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+weak:'<path d="M19 3l-7 7M9 13l-5 5M6.5 15.5l2 2M14 12l6 6M12 10l2.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+poi:'<path d="M12 2.5c4 5 6.5 8 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.5 8 7.5 12 2.5z" fill="currentColor"/>',
+thorns:'<path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"/>',
+ven:'<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 6c2.8 3.2 4 5 4 7a4 4 0 0 1-8 0c0-2 1.2-3.8 4-7z" fill="currentColor"/>',
+ward:'<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 6l4.5 2v3.5c0 2.5-2 4.5-4.5 5.5-2.5-1-4.5-3-4.5-5.5V8z" fill="currentColor"/>',
+enMod:'<path d="M12 3l8 9-8 9-8-9z" fill="currentColor"/>'};
+const SDEB={leak:1,foc:1,vul:1,weak:1,poi:1};
+function chipOne(P,k){const v=P[k];const deb=SDEB[k]||(k==='enMod'&&v<0);const n=`${LAB[k]} ${k==='enMod'&&v>0?'+':''}${v}`;return `<span class="chip sc c-${k} ${deb?'deb':'buf'}" data-k="${k}" data-n="${n}" aria-label="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${SIC[k]}</svg><b>${k==='enMod'&&v>0?'+':''}${v}</b></span>`}
+function chips(P){return ['nb','chg','amp','leak','foc','str','fort','rage','vul','weak','poi','thorns','ven','ward','enMod'].filter(k=>P[k]).map(k=>chipOne(P,k)).join('')}
 function porHTML(P,act){return `<div class="pw h${P.hero}"><div class="por ${act?'act':''}">${PORT[P.hero]}</div>${P.blk?`<div class="shield">${SHIELD}<b>${P.blk}</b></div>`:''}</div>`}
-function nmHTML(P){const hp=P.dead?0:Math.max(0,P.hp);return `<div class="nm">${esc(P.nm)}${P.ai?'<span class="ai">AI</span>':''}<span class="h${P.hero}">${HERO[P.hero].n}</span></div><div class="hp"><i style="width:${hp/P.mh*100}%"></i><b>${hp} / ${P.mh}</b></div>`}
+function nmHTML(P){const hp=P.dead?0:Math.max(0,P.hp);return `<div class="nm">${esc(P.nm)}${P.ai?'<span class="ai">봇</span>':''}<span class="h${P.hero}">${HERO[P.hero].n}</span></div><div class="hp"><i style="width:${hp/P.mh*100}%"></i><b>${hp} / ${P.mh}</b></div>`}
 function entNm(k){return k===MT?(S.m?S.m.nm:'몬스터'):k<0?'모두':(S.p[k]?S.p[k].nm:'?')}
 const tipH=(t,b)=>`<h4>${esc(t)}</h4><div>${esc(b)}</div>`;
 function intDmgSafe(x,v){try{return Math.round(estInt(S,x,v))}catch(e){return 0}}
@@ -824,7 +1076,7 @@ function intsHTML(k){const me=curMe();const xs=itsOn(k);if(!xs.length)return '';
 function seatTag(k){if(k===MT||k<0||!S||!S.it)return '';const h=holdersOf(S,k);if(!h.length&&S.ph!=='atk')return '';const me=curMe(),mine=h.includes(me),full=h.length>=2;
  const tip=tipH('자리 '+h.length+'/2'+(h.length?' · '+h.map(a=>entNm(a)).join(', '):''),'한 사람에게는 공격자 2명까지. 3명째가 걸면 순번이 빠른 2명만 남고 밀린 공격은 카드·에너지가 환불돼요. 광역과 몬스터는 자리를 안 써요.'+(full&&S.lock5?' 지금은 마지막 5초라 가득 찬 대상에게 새로 걸 수 없어요.':''));
  return `<span class="seat${full?' full':''}${mine?' mine':''}" data-tip="${esc(tip)}">자리 ${h.length}/2${mine?' · 내 공격':''}${full&&S.lock5&&!mine?' · 잠김':''}</span>`}
-function ecoChips(P,k,hide){return `${hide?'':`<span class="chip gold" data-tip="${esc(tipH('돈 '+P.g,'라운드마다 10, 막은 피해와 넣은 피해만큼 들어옴. 짝수 라운드 끝 상점에서 씀'))}">💰 ${P.g}</span>`}${P.rl.map(r=>`<span class="chip rel" data-tip="${esc(relTip(r))}">${RELIC[r].n}</span>`).join('')}`}
+function ecoChips(P,k,hide){return `${hide?'':`<span class="chip gold" data-tip="${esc(tipH('돈 '+P.g,'라운드마다 10, 막은 피해와 넣은 피해만큼 들어옴. 짝수 라운드 끝 상점에서 씀'))}">◉ ${P.g}</span>`}${P.rl.map(r=>`<span class="chip rel" data-tip="${esc(relTip(r))}">${RELIC[r].n}</span>`).join('')}`}
 function oppHTML(O,k){const live=S.win==null,sel=k===tgt&&!O.dead&&live;const dn=!O.dead&&live&&O.done&&inPh();
  return `<div class="opp ${sel?'tgt':''} ${O.dead?'dead':''}" data-pi="${k}" role="button" tabindex="0" aria-label="${esc(O.nm)} 대상으로 지정">${sel?'<span class="tag">대상</span>':''}${intsHTML(k)}${porHTML(O,false)}<div>${nmHTML(O)}<div class="chips">${seatTag(k)}${chips(O)}${ecoChips(O,k,true)}${dn?'<span class="chip dn">완료 ✓</span>':''}</div></div>${O.dead?'<span class="ko">탈락</span>':''}</div>`}
 function monHTML(){const m=S.m?dispE(MT):null;
@@ -857,9 +1109,9 @@ function render(){if(!S)return;const me=curMe(),P=S.p[me],n=S.p.length;if(!P)ret
  const hand=$('#hand');let any=false;
  if(drag&&drag.on){any=true}else if(passing){hand.innerHTML=''}
  else if(P.dead){hand.innerHTML='<p id="spec">탈락 — 관전 중</p>'}
- else{const hn=P.hd.length;const seenU=render.seen||new Set();render.fl={};hand.querySelectorAll('.card[data-u]').forEach(b=>render.fl[b.dataset.u]=b.offsetLeft);hand.innerHTML=P.hd.map((u,k)=>{const code=P.cards[u],c=K[code];const can=my&&(P.pd>0||canPlay(P,c,S,me,u));if(can)any=true;const off=k-(hn-1)/2;return `<button class="card h${c.h}${c.t==='c'?' hc':''} ${can?'can':'no'}${seenU.has(u)?' seen':''}" data-u="${u}" style="--r:${off*3}deg;--y:${Math.abs(off)**1.7*2.2}px;--k:${k}">${cardInner(code,P,needT(c)?T:null,u)}</button>`}).join('')}
+ else{const hn=P.hd.length;const seenU=render.seen||new Set();render.fl={};hand.querySelectorAll('.card[data-u]').forEach(b=>render.fl[b.dataset.u]=b.offsetLeft);hand.innerHTML=P.hd.map((u,k)=>{const code=P.cards[u],c=K[code];const can=my&&(P.pd>0||canPlay(P,c,S,me,u));if(can)any=true;const off=k-(hn-1)/2;return `<button class="card k${c.t} h${c.h}${c.t==='c'?' hc':''} ${can?'can':'no'}${seenU.has(u)?' seen':''}" data-u="${u}" style="--r:${off*3}deg;--y:${Math.abs(off)**1.7*2.2}px;--k:${k}">${cardInner(code,P,needT(c)?T:null,u)}</button>`}).join('')}
  const eb=$('#endb');const canDone=live&&inPh()&&!pending;
- eb.disabled=!canDone;eb.textContent=S.ph==='shop'?(P.so?'상점 이용 중':'상점 기다리는 중…'):S.win!=null?'게임 종료':P.dead?'관전 중':pending?'전송 중…':P.done?'완료 취소':S.ph==='rsp'?'대응 완료':'공격 완료';eb.classList.toggle('glow',my&&!any);
+ eb.disabled=!canDone;eb.textContent=S.ph==='shop'?(P.so?'상점 이용 중':'상점 기다리는 중…'):S.win!=null?'게임 종료':P.dead?'관전 중':pending?'전송 중…':P.done?'완료 취소':S.ph==='rsp'?'대응 완료':'공격 완료';eb.classList.toggle('glow',my&&!any);eb.classList.toggle('done',eb.textContent==='완료 취소');
  $('#pass').hidden=!passing||S.win!=null;if(passing)$('#passNm').textContent=S.ph==='shop'&&passTo>=0?S.p[passTo].nm+' 상점':(passTo>=0?S.p[passTo].nm:'')+' 입력할 순서';
  if(!(drag&&drag.on)){render.seen=new Set(P.dead||passing?[]:P.hd);layoutHand();flipHand()}}
 let handLock=0;const HLOCK=300;
@@ -873,7 +1125,7 @@ $('#opps').addEventListener('click',e=>{const o=e.target.closest('.opp');if(o)pi
 $('#opps').addEventListener('keydown',e=>{const o=e.target.closest('.opp');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickT(+o.dataset.pi)}});
 
 /* ---------- 마우스 올리면 설명 ---------- */
-const KWD={'마력 누수':'라운드 시작마다 충전 −N','급소':'이번 라운드에만 공격 타격마다 피해 +N','충전':'마도사 자원. 최대 10, 판 내내 유지. 큰 주문이 전부 소모해 피해를 키움','마력 오라':'라운드 시작마다 충전 +N','견고':'카드로 얻는 방어도 +N. 판 내내 유지','광폭화':'체력이 절반 이하면 공격 타격마다 +4','방어도 무시':'방어도에 막히지 않고 체력에 바로 들어감','예고':'공격 카드는 거는 즉시 대상 머리 위에 예고로 보이고, 정산 때 순번대로 터짐','소멸':'쓰면 이번 판에서 다시 안 나옴','보존':'라운드가 끝나도 손에 남음. 남을 때마다 강해지고, 쓰면 원래대로','휘발':'이번 라운드에 안 쓰면 사라짐 (소멸)','선천성':'판 첫 손패에 반드시 들어옴','사용 불가':'쓸 수 없음. 손패 자리만 차지함','투지':'공격 타격마다 피해 +N','취약':'받는 피해 타격마다 +2. 라운드가 끝날 때마다 1 감소','약화':'주는 피해 타격마다 −2. 라운드가 끝날 때마다 1 감소','독':'건 다음 라운드 시작에 N 피해 (방어도 무시), 그 후 1 감소','가시':'나를 공격하면 타격마다 공격자가 N 피해. 라운드가 끝나면 사라짐','독 오라':'정산 끝에 이번 라운드 내가 자리를 잡은 상대 1명에게 독 N','방벽 오라':'라운드 시작마다 방어도 N','대비':'다음 라운드 시작에 방어도 N','방어도':'피해를 대신 받음. 라운드가 끝나면 사라짐','상처':'쓸 수 없는 카드. 손패 자리만 차지함','X':'남은 에너지를 전부 써서 X번','에너지':'카드를 쓰는 비용. 라운드마다 3. 공격 단계와 대응 단계에 나눠 쓰고 중간에 다시 차지 않음','버리기':'고른 카드를 버린 카드 더미로','자리':'한 사람에게 공격자 2명까지. 3명째가 걸면 순번이 빠른 2명만 남음'};
+const KWD={'마력 누수':'라운드 시작마다 충전 −N','급소':'이번 라운드에만 공격 타격마다 피해 +N','충전':'마도사 자원. 최대 10, 판 내내 유지. 큰 주문이 전부 소모해 피해를 키움','마력 오라':'라운드 시작마다 충전 +N','견고':'카드로 얻는 방어도 +N. 판 내내 유지','광폭화':'체력이 절반 이하면 공격 타격마다 +4','방어도 무시':'방어도에 막히지 않고 체력에 바로 들어감','예고':'공격 카드는 거는 즉시 대상 머리 위에 예고로 보이고, 정산 때 순번대로 터짐','소멸':'쓰면 이번 판에서 다시 안 나옴','보존':'라운드가 끝나도 손에 남음. 남을 때마다 강해지고, 쓰면 원래대로','휘발':'이번 라운드에 안 쓰면 사라짐 (소멸)','선천성':'판 첫 손패에 반드시 들어옴','사용 불가':'쓸 수 없음. 손패 자리만 차지함','투지':'공격 타격마다 피해 +N','취약':'받는 피해 타격마다 +2. 라운드가 끝날 때마다 1 감소','약화':'주는 피해 타격마다 −2. 라운드가 끝날 때마다 1 감소','독':'건 다음 라운드 시작에 N 피해 (방어도 무시), 그 후 1 감소','가시':'나를 공격하면 타격마다 공격자가 N 피해. 라운드가 끝나면 사라짐','독 오라':'정산 끝에 이번 라운드 내가 자리를 잡은 상대 1명에게 독 N','방벽 오라':'라운드 시작마다 방어도 N','대비':'다음 라운드 시작에 방어도 N','방어도':'피해를 대신 받음. 라운드가 끝나면 사라짐','상처':'쓸 수 없는 카드. 손패 자리만 차지함','X':'남은 에너지를 전부 써서 그만큼','에너지':'카드를 쓰는 비용. 라운드마다 3. 공격 단계와 대응 단계에 나눠 쓰고 중간에 다시 차지 않음','버리기':'고른 카드를 버린 카드 더미로','자리':'한 사람에게 공격자 2명까지. 3명째가 걸면 순번이 빠른 2명만 남음'};
 const CHIPK={nb:'대비',leak:'마력 누수',foc:'급소',chg:'충전',amp:'마력 오라',fort:'견고',rage:'광폭화',str:'투지',vul:'취약',weak:'약화',poi:'독',thorns:'가시',ven:'독 오라',ward:'방벽 오라',enMod:'에너지'};
 const KBYNAME={};for(const k in K)KBYNAME[K[k].n]=k;
 function tipCardHTML(code){const c=K[code];if(!c)return '';let me=null,T=null;try{if(S&&S.p){const P=S.p[curMe()];if(P&&P.cards.includes(code))me=P;if(tgt>=0&&needT(c))T=S.p[tgt]}}catch(e){}
@@ -885,10 +1137,11 @@ const tipEl=document.createElement('div');tipEl.className='tip';tipEl.hidden=tru
 function hideTip(){tipEl.hidden=true}
 document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||document.body.classList.contains('dragging')){hideTip();return}
  const el=e.target.closest&&e.target.closest('[data-tip],.card,.chip[data-k]');if(!el||el.closest('#dragG,.ghost,.dghost')){hideTip();return}
- let h='';if(el.dataset.tip){h=el.dataset.tip}else if(el.classList.contains('chip')){const k=el.dataset.k;h=`<h4>${esc(el.textContent)}</h4><div>${k==='enMod'?'다음 라운드 에너지가 이만큼 바뀜':KWD[CHIPK[k]]||''}</div>`}
+ let h='';if(el.dataset.tip){h=el.dataset.tip}else if(el.classList.contains('chip')){const k=el.dataset.k;h=`<h4>${esc(el.dataset.n||el.textContent)}</h4><div>${k==='enMod'?'다음 라운드 에너지가 이만큼 바뀜':KWD[CHIPK[k]]||''}</div>`}
  else{const n=el.querySelector('.cn');const code=n&&KBYNAME[n.textContent];h=code?tipCardHTML(code):''}
  if(!h){hideTip();return}tipEl.innerHTML=h;tipEl.hidden=false;const r=tipEl.getBoundingClientRect();let L=e.clientX+16,T=e.clientY+16;if(L+r.width>innerWidth-8)L=e.clientX-r.width-16;if(T+r.height>innerHeight-8)T=innerHeight-r.height-8;tipEl.style.left=Math.max(8,L)+'px';tipEl.style.top=Math.max(8,T)+'px'});
-document.addEventListener('pointerdown',hideTip);
+document.addEventListener('pointerdown',e=>{const el=e.pointerType==='touch'&&e.target.closest&&e.target.closest('.chip[data-k]');if(!el){hideTip();return}
+ const k=el.dataset.k;tipEl.innerHTML=`<h4>${esc(el.dataset.n)}</h4><div>${k==='enMod'?'다음 라운드 에너지가 이만큼 바뀜':KWD[CHIPK[k]]||''}</div>`;tipEl.hidden=false;const r=tipEl.getBoundingClientRect(),b=el.getBoundingClientRect();let L=Math.min(Math.max(8,b.left),innerWidth-r.width-8),T=b.bottom+8;if(T+r.height>innerHeight-8)T=b.top-r.height-8;tipEl.style.left=L+'px';tipEl.style.top=T+'px'});
 window.__T=()=>({newGame,play,endT,K,MT,aiDeck,getS:()=>S,render,applyAct,aiPick,aiTick,advance,forceNext,settle,roundStart,estInt,incoming,seatFree,holdersOf,simGame,pack,unpack,nextViewer,playCard,doAct});
 function simGame(ds,cap=4000){const st=newGame(ds,1);let g=0;while(st.win==null&&g++<cap){if(st.ph==='shop'){for(let k=0;k<st.p.length;k++)if(st.p[k].so)shopDone(st,k);continue}
  const cand=st.ord.filter(k=>{const P=st.p[k];return P.ai&&!P.dead&&!P.done});if(!cand.length){forceNext(st);continue}const i=cand[(st.rr=(st.rr||0)+1)%cand.length];const a=aiPick(st,i);if(!applyAct(st,i,a)&&!applyAct(st,i,{t:'e'}))forceNext(st)}return st}
@@ -900,18 +1153,18 @@ window.cdSim=(n=50,np=4,hs=null)=>{const out={rounds:[],win:{W:0,R:0,M:0},games:
 function plainTxt(c,A,T){return txt(c,A,T).replace(/<[^>]+>/g,'')}
 function incHTML(me){const xs=itsShown().filter(x=>x.t===me||x.t2===me||(x.aoe&&x.a!==me&&x.a>=0));if(!xs.length)return '';const P=S.p[me];const tot=xs.reduce((s,x)=>s+intDmgSafe(x,me),0);
  return `<div class="incs"><div class="isum" data-tip="${esc(tipH('들어올 공격 '+xs.length+'개 · 약 '+tot,'정산 때 순번대로 터짐. 대응 단계에 방어도를 쌓으면 막고, 막은 만큼 돈을 받음'))}">정산 때 맞음<br><b>⚔ ${tot}</b> · 방어도 ${P.blk}</div>${xs.map(x=>{const d=intDmgSafe(x,me);const c=x.code?K[x.code]:null;const A=x.a===MT?S.m:S.p[x.a];
-  return `<div class="icard h${c?c.h:'N'} ${c?'':'imon'}" data-tip="${esc(tipH((c?c.n:'몬스터 · '+x.lab)+' · 약 '+d,entNm(x.a)+'의 공격'+(c?': '+plainTxt(c,A,P):'')))}"><span class="ia">${c?ico(c.ic):(S.m?esc(S.m.ic):'')}</span><b>${esc(c?c.n:x.lab)}</b><span class="d">⚔ ${d}</span><small>${esc(entNm(x.a))}</small></div>`}).join('')}</div>`}
-function renderRw(P,open){const M=$('#rwM');if(!open){M.hidden=true;return}M.hidden=false;$('#rwC').innerHTML=P.rw.map((code,k)=>`<div class="sbuy"><button class="card h${K[code].h}" data-rw="${k}">${cardInner(code)}</button></div>`).join('')}
+  return `<div class="icard k${c?c.t:'a'} h${c?c.h:'N'} ${c?'':'imon'}" data-tip="${esc(tipH((c?c.n:'몬스터 · '+x.lab)+' · 약 '+d,entNm(x.a)+'의 공격'+(c?': '+plainTxt(c,A,P):'')))}"><span class="ia">${c?ico(c.ic):(S.m?esc(S.m.ic):'')}</span><b>${esc(c?c.n:x.lab)}</b><span class="d">⚔ ${d}</span><small>${esc(entNm(x.a))}</small></div>`}).join('')}</div>`}
+function renderRw(P,open){const M=$('#rwM');if(!open){M.hidden=true;return}M.hidden=false;$('#rwC').innerHTML=P.rw.map((code,k)=>`<div class="sbuy"><button class="card k${K[code].t} h${K[code].h}" data-rw="${k}">${cardInner(code)}</button></div>`).join('')}
 $('#rwM').addEventListener('click',e=>{const b=e.target.closest('[data-rw],#rwX');if(!b||!S)return;sfxInit();const k=b.id==='rwX'?-1:+b.dataset.rw;rwAct(k);sfx('pick')});
 function rwAct(k){const me=curMe();if(mode==='net'&&!net.host){if(pending)return;net.actN++;net.acts=[...net.acts,{n:net.actN,rd:net.rd,t:'k',u:k}].slice(-6);net.T.set({acts:net.acts});pending=true;clearTimeout(doAct.t);doAct.t=setTimeout(()=>{pending=false;render()},5000);$('#rwM').hidden=true;return}if(applyAct(S,me,{t:'k',u:k}))afterChange()}
 /* ---------- 상점 ---------- */
 function relTip(r){return tipH('유물 · '+RELIC[r].n+' ['+RELIC[r].b+']',RELIC[r].d+'. 판 끝까지 유지')}
 function renderShop(P,open){const M=$('#shopM');if(!open||!P.shop){M.hidden=true;return}const sh=P.shop;const mini=!!sh.mini;if(M.hidden){$('#reveal').classList.remove('on');$('#reveal').innerHTML='';$('#banner').classList.remove('on')}M.hidden=false;const cp=price(P,CARDPRICE),rp=price(P,RELICPRICE);
- $('#shopG').innerHTML=`💰 ${P.g} · ${S.round}라운드 끝 ${mini?'미니':'정식'} 상점 · ${mini?'카드 최대 2장 사기 또는 카드 빼기 1회 중 하나':'카드·유물 사기 + 카드 빼기 1회'}. 모두 따로 열려 있고, 다 고르면 다음 라운드가 시작돼요`;
- $('#shopC').innerHTML=sh.c.map((code,k)=>{const sold=sh.b[k];const off=sold||P.g<cp||(mini&&(sh.rm||(sh.nb||0)>=2));return `<div class="sbuy"><div class="card h${K[code].h} ${sold?'sold':''}">${cardInner(code)}</div><button class="btn sm" data-buy="${k}" ${off?'disabled':''}>${sold?'샀음':cp+' 💰'}</button></div>`}).join('')
-  +sh.l.map((r,k)=>`<div class="sbuy"><div class="box relbox" data-tip="${esc(relTip(r))}"><b style="color:var(--gold)">유물 · ${RELIC[r].b}</b><p style="color:var(--ink)">${RELIC[r].n}</p><p style="font-size:12px">${RELIC[r].d}</p></div><button class="btn sm" data-rel="${k}" ${sh.lb[k]||P.g<rp?'disabled':''}>${sh.lb[k]?'샀음':rp+' 💰'}</button></div>`).join('');
+ $('#shopG').innerHTML=`◉ ${P.g} · ${S.round}라운드 끝 ${mini?'미니':'정식'} 상점 · ${mini?'카드 최대 2장 사기 또는 카드 빼기 1회 중 하나':'카드·유물 사기 + 카드 빼기 1회'}. 모두 따로 열려 있고, 다 고르면 다음 라운드가 시작돼요`;
+ $('#shopC').innerHTML=sh.c.map((code,k)=>{const sold=sh.b[k];const off=sold||P.g<cp||(mini&&(sh.rm||(sh.nb||0)>=2));return `<div class="sbuy"><div class="card k${K[code].t} h${K[code].h} ${sold?'sold':''}">${cardInner(code)}</div><button class="btn sm" data-buy="${k}" ${off?'disabled':''}>${sold?'샀음':cp+' ◉'}</button></div>`}).join('')
+  +sh.l.map((r,k)=>`<div class="sbuy"><div class="box relbox" data-tip="${esc(relTip(r))}"><b style="color:var(--gold)">유물 · ${RELIC[r].b}</b><p style="color:var(--ink)">${RELIC[r].n}</p><p style="font-size:12px">${RELIC[r].d}</p></div><button class="btn sm" data-rel="${k}" ${sh.lb[k]||P.g<rp?'disabled':''}>${sh.lb[k]?'샀음':rp+' ◉'}</button></div>`).join('');
  const live=[...P.dr,...P.ds];const seen={};const pr=rmPrice(P);
- $('#shopX').innerHTML=`<div class="row"><b>카드 빼기 (${sh.rm?'이번엔 함':pr+' 💰'})</b>${live.filter(u=>{const c=P.cards[u];if(seen[c])return false;seen[c]=1;return true}).map(u=>`<button class="rmc" data-rmu="${u}" ${sh.rm||P.g<pr||live.length<=6||(mini&&(sh.nb||0)>0)?'disabled':''}>${K[P.cards[u]].n}</button>`).join('')}</div>`}
+ $('#shopX').innerHTML=`<div class="row"><b>카드 빼기 (${sh.rm?'이번엔 함':pr+' ◉'})</b>${live.filter(u=>{const c=P.cards[u];if(seen[c])return false;seen[c]=1;return true}).map(u=>`<button class="rmc" data-rmu="${u}" ${sh.rm||P.g<pr||live.length<=6||(mini&&(sh.nb||0)>0)?'disabled':''}>${K[P.cards[u]].n}</button>`).join('')}</div>`}
 $('#shopM').addEventListener('click',e=>{const b=e.target.closest('[data-buy],[data-rel],[data-rmu],#shopD');if(!b||b.disabled)return;sfxInit();
  if(b.id==='shopD')doAct('d');else if(b.dataset.buy!=null)doAct('b',+b.dataset.buy);else if(b.dataset.rel!=null)doAct('l',+b.dataset.rel);else doAct('r',+b.dataset.rmu);sfx('pick')});
 // 내가 건 예고 거두기 (공격 단계)
@@ -973,7 +1226,7 @@ function showFx(f){const me=curMe();try{logFx(f)}catch(e){}if(['hit','poi','heal
  else if(f.k==='phase'){banner('대응 단계');sfx('turn')}
  else if(f.k==='settle'){banner('정산')}
  else if(f.k==='res'){if(GI){const j=GI.findIndex(x=>x.a===f.w&&(x.a===MT?('@'+x.lab)===String(f.v)&&x.t===f.i:x.code===f.v&&(x.aoe?f.i<0:x.t===f.i)));if(j>=0){GI.splice(j,1);render()}}
-  const r=$('#reveal');const code=String(f.v||'');const c=K[code];const inner=c?cardInner(code):`<span class="cost">!</span><span class="cn">${esc(code.replace(/^@/,'')||'공격')}</span><span class="art" style="font-size:40px;display:grid;place-items:center">${S.m?esc(S.m.ic):''}</span><span class="ty">몬스터</span><span class="tx">몬스터의 공격</span>`;r.innerHTML=`<div class="card h${c?c.h:'N'}">${inner}</div><span class="cap"></span>`;r.querySelector('.cap').textContent=`${entNm(f.w)}의 공격 → ${f.i<0&&f.i!==MT?'모두':f.i===me?'나':entNm(f.i)}`;r.classList.remove('on');void r.offsetWidth;r.classList.add('on');sfx('play')}
+  const r=$('#reveal');const code=String(f.v||'');const c=K[code];const inner=c?cardInner(code):`<span class="cost">!</span><span class="cn">${esc(code.replace(/^@/,'')||'공격')}</span><span class="art" style="font-size:40px;display:grid;place-items:center">${S.m?esc(S.m.ic):''}</span><span class="ty">몬스터</span><span class="tx">몬스터의 공격</span>`;r.innerHTML=`<div class="card k${c?c.t:'a'} h${c?c.h:'N'}">${inner}</div><span class="cap"></span>`;r.querySelector('.cap').textContent=`${entNm(f.w)}의 공격 → ${f.i<0&&f.i!==MT?'모두':f.i===me?'나':entNm(f.i)}`;r.classList.remove('on');void r.offsetWidth;r.classList.add('on');sfx('play')}
  else if(f.k==='mko'){banner(f.v+' 처치!'+(f.w>=0?' · '+entNm(f.w):''));sfx('win')}
  else if(f.k==='mon'){banner('몬스터 등장: '+f.v)}
  else if(f.k==='flee'){banner(f.v+' 떠남')}
@@ -982,13 +1235,13 @@ function showFx(f){const me=curMe();try{logFx(f)}catch(e){}if(['hit','poi','heal
  else if(f.k==='eth'){if(f.i===me)floatAt(f.i,(K[f.v]||{}).n+' 사라짐','st')}
  else if(f.k==='disc'){if(f.i===me)banner('버림: '+(K[f.v]?K[f.v].n:''));else floatAt(f.i,'버림','st')}
  else if(f.k==='rw'){if(f.i===me)banner('처치 보상: 카드 고르기')}
- else if(f.k==='gold'){floatAt(f.i,'+'+f.v+' 💰','heal')}
+ else if(f.k==='gold'){floatAt(f.i,'+'+f.v+' ◉','heal')}
  else if(f.k==='shop'){banner('상점 열림')}
  else if(f.k==='ko'){banner((f.i===me?'나':S.p[f.i].nm)+' 탈락!',1);sfx('lose')}}
 function renderStats(order){const st=S.st;if(!Array.isArray(st)||st.length!==S.p.length){$('#awards').innerHTML='';$('#ostat').innerHTML='';$('#rank').hidden=false;$('#over .box').classList.add('nostat');return}
  $('#rank').hidden=true;$('#over .box').classList.remove('nostat');const g=(k,f)=>+((st[k]||{})[f])||0;const nm=k=>esc(S.p[k].nm);
  const best=(f,lab,ic,unit)=>{let b=-1,v=0;for(let k=0;k<st.length;k++){const x=g(k,f);if(x>v){v=x;b=k}}return b<0?'':`<div class="aw"><div class="awi">${ic}</div><div class="awl">${lab}</div><div class="awn">${nm(b)}</div><div class="awv">${v}${unit}</div></div>`};
- $('#awards').innerHTML=best('d','최다 피해','⚔','')+best('b','철벽','🛡','')+best('k','해결사','💀','명')+best('m','사냥꾼','🐉','마리')+best('g','부자','💰','');
+ $('#awards').innerHTML=best('d','최다 피해','⚔','')+best('b','철벽','🛡','')+best('k','해결사','💀','명')+best('m','사냥꾼','🐉','마리')+best('g','부자','◉','');
  const topc=k=>{const tp=(st[k]||{}).top||{};let bc='',bn=0;for(const c in tp)if(tp[c]>bn&&K[c]){bn=tp[c];bc=c}return bc?esc(K[bc].n)+' ×'+bn:'-'};
  $('#ostat').innerHTML='<tr><th>순위</th><th>이름</th><th>준 피해</th><th>막은 피해</th><th>받은 피해</th><th>처치</th><th>몬스터</th><th>번 돈</th><th>낸 카드</th><th>많이 쓴 카드</th></tr>'+
   order.map((k,r)=>`<tr${k===curMe()?' class="me"':''}><td>${r+1}</td><td>${nm(k)} <span class="ohero">${HERO[S.p[k].hero].n}</span></td><td>${g(k,'d')}</td><td>${g(k,'b')}</td><td>${g(k,'tk')}</td><td>${g(k,'k')}</td><td>${g(k,'m')}</td><td>${g(k,'g')}</td><td>${g(k,'c')}</td><td>${topc(k)}</td></tr>`).join('')}
@@ -1082,7 +1335,7 @@ $('#offB').addEventListener('click',()=>{sfxInit();mode='local';setupDraw();show
 $('#goB').addEventListener('click',()=>offlineStart(offCfg.h,offCfg.a));
 function offlineStart(h,a){mode='local';DUO=h+a===2;const decks=[];let k=0;
  const next=()=>{if(k<h){const name=k===0?nm():'플레이어 '+(k+1);const go=()=>startDraft(name,d=>{decks.push(d);k++;next()});if(h>1&&k>0)passScreen(name+' 드래프트',go);else go();return}
-  for(let j=0;j<a;j++)decks.push(aiDeck('AI '+(j+1)));
+  for(let j=0;j<a;j++)decks.push(aiDeck('봇 '+(j+1)));
   S=newGame(decks,0);viewer=-1;const nv=nextViewer();viewer=nv>=0?nv:0;passing=h>1;passTo=viewer;enterBattle()};
  next()}
 $('#againB').addEventListener('click',()=>{$('#over').hidden=true;S=null;if(mode==='local')offlineStart(offCfg.h,offCfg.a);else if(mode==='net'&&net.host)netStart()});
@@ -1149,11 +1402,11 @@ async function netOpen(code,host,tries=0){$('#mkB').disabled=true;$('#jnB').disa
   sendLobby()}
  else{nst('방장을 찾는 중…');setTimeout(()=>{if(net===me&&!me.hostSeen)nst('방을 못 찾았어요. 코드를 확인해요',1)},6000)}}
 function guestsNow(){return net.T.others().filter(o=>o.p.r==='g')}
-function roster(){const gs=guestsNow().slice(0,7-net.bots);return [{nm:nm()},...gs.map(o=>({nm:String(o.p.nm||'손님').slice(0,10),id:o.id})),...Array.from({length:net.bots},(_,k)=>({nm:'AI '+(k+1),ai:1}))]}
+function roster(){const gs=guestsNow().slice(0,7-net.bots);return [{nm:nm()},...gs.map(o=>({nm:String(o.p.nm||'손님').slice(0,10),id:o.id})),...Array.from({length:net.bots},(_,k)=>({nm:'봇 '+(k+1),ai:1}))]}
 function drawRoster(list){$('#rlist').innerHTML=list.map((p,k)=>`<li><b></b><i>${k===0?'방장':p.ai?'AI':''}</i></li>`).join('');[...$('#rlist').children].forEach((li,k)=>li.firstChild.textContent=String(list[k].nm||'?').slice(0,10))}
 function sendLobby(){if(!net||!net.host||net.phase!=='lobby')return;const list=roster();drawRoster(list);net.T.set({list:list.map(p=>({nm:p.nm,ai:p.ai?1:0}))});
  $('#startB').disabled=false;$('#aiPlus').disabled=list.length>=8;$('#aiMinus').disabled=net.bots<1;
- nst(list.length<2?'혼자 시작하면 AI 1명이 들어가요. 친구에게 코드를 알려주세요':`${list.length}명 준비. 시작을 눌러요`)}
+ nst(list.length<2?'혼자 시작하면 봇 1명이 들어가요. 친구에게 코드를 알려주세요':`${list.length}명 준비. 시작을 눌러요`)}
 $('#aiPlus').addEventListener('click',()=>{if(net&&net.host&&roster().length<8){net.bots++;sendLobby()}});
 $('#aiMinus').addEventListener('click',()=>{if(net&&net.host&&net.bots>0){net.bots--;sendLobby()}});
 $('#startB').addEventListener('click',()=>{if(!net||!net.host)return;if(roster().length<2)net.bots=1;netStart()});
@@ -1184,12 +1437,12 @@ function onNet(){const me=net;if(!me||!me.T)return;
   for(const id in me.seats){const sk=me.seats[id];const here=by[id]&&by[id].r==='g';
    if(here){delete me.away[id];if(me.gone[id]){delete me.gone[id];toast((me.names[sk]||'누군가')+' 다시 연결됨');if(S&&me.phase==='battle'&&S.p[sk]&&!S.p[sk].dead){S.p[sk].ai=false;S.seq++;afterChange()}}continue}
    if(me.gone[id])continue;if(!me.away[id]){me.away[id]=now;toast((me.names[sk]||'누군가')+' 연결 불안정… 기다리는 중');clearInterval(me.awT);me.awT=setInterval(()=>{if(net===me)onNet()},2000);continue}
-   if(now-me.away[id]>=30000){me.gone[id]=1;delete me.away[id];toast((me.names[sk]||'누군가')+' 연결 끊김 → AI가 대신함');if(S&&me.phase==='battle'){S.p[sk].ai=true;if(S.shopPh&&S.p[sk].so)shopDone(S,sk);S.seq++;afterChange()}}}
+   if(now-me.away[id]>=30000){me.gone[id]=1;delete me.away[id];toast((me.names[sk]||'누군가')+' 연결 끊김 → 봇이 대신함');if(S&&me.phase==='battle'){S.p[sk].ai=true;if(S.shopPh&&S.p[sk].so)shopDone(S,sk);S.seq++;afterChange()}}}
   if(!Object.keys(me.away).length)clearInterval(me.awT);
   if(me.phase==='wait'){if(!me.myDeck)return;const decks=[me.myDeck];
    for(const id in me.seats){const sk=me.seats[id],p=by[id];if(me.gone[id])decks[sk]=Object.assign(aiDeck(me.names[sk]),{nm:me.names[sk]});else if(p&&p.rd===me.rd&&validDeck(p.deck))decks[sk]={nm:me.names[sk],hero:p.deck.hero,cards:p.deck.cards};else return}
-   const n0=decks.length;for(let j=0;j<me.nbots;j++)decks[n0+j]=aiDeck('AI '+(j+1));
-   for(let j=0;j<decks.length;j++)if(!decks[j])decks[j]=aiDeck('AI');
+   const n0=decks.length;for(let j=0;j<me.nbots;j++)decks[n0+j]=aiDeck('봇 '+(j+1));
+   for(let j=0;j<decks.length;j++)if(!decks[j])decks[j]=aiDeck('봇');
    S=newGame(decks,me.rd);me.phase='battle';pushSt();enterBattle();return}
   if(me.phase==='battle'&&S){let ch=false;for(const id in me.seats){const sk=me.seats[id],p=by[id];if(!p||!Array.isArray(p.acts))continue;
     for(const a of p.acts.slice().sort((x,y)=>x.n-y.n)){if(!a||a.rd!==S.rd||typeof a.n!=='number'||a.n<=S.ack[sk])continue;S.ack[sk]=a.n;ch=true;
